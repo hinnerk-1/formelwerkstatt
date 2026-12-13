@@ -94,6 +94,8 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(23, 38, 43, .07); }
 .seg button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-weight: 600; font-size: 14px; }
 .seg button[aria-pressed="true"] { background: var(--tinte); color: #fff; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.hinweis { font-size: 12px; line-height: 1.4; color: var(--leise); }
 .kasten { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .kasten button {
   position: relative; min-height: 52px; padding: 4px 0 2px; border-radius: 10px; cursor: pointer; border: 1px solid var(--linie); background: #fff;
@@ -166,6 +168,7 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
   .kasten button small { font-size: 9px; }
   #werkzeug { order: 2; margin-top: 0; }
   #ansicht { order: 3; margin-top: 4px; }
+  #ansicht-hinweis { order: 3; }
   .karte > .unter:last-of-type { order: 4; }
   .beispiele { order: 5; }
   .karten { grid-template-columns: minmax(0, 1fr); }

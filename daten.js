@@ -43,11 +43,11 @@ FW.E = {
 /* Molekülionen: Zusammensetzung → Ladung */
 FW.IONEN = [
   { f: "OH", z: { O: 1, H: 1 }, q: -1, name: "Hydroxid" },
-  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat" },
+  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat", innen: "Im Inneren trägt das N-Atom selbst eine positive und zwei O-Atome je eine negative Ladung – so weit reicht das einfache Armmodell nicht." },
   { f: "HCO3", z: { H: 1, C: 1, O: 3 }, q: -1, name: "Hydrogencarbonat" },
-  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat" },
+  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat", innen: "Im Inneren bildet das S-Atom mehr als zwei Bindungen – mehr, als das einfache Armmodell zeigt." },
   { f: "CO3", z: { C: 1, O: 3 }, q: -2, name: "Carbonat" },
-  { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat" },
+  { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat", innen: "Im Inneren bildet das P-Atom mehr als drei Bindungen – mehr, als das einfache Armmodell zeigt." },
   { f: "NH4", z: { N: 1, H: 4 }, q: 1, name: "Ammonium" }
 ];
 
@@ -70,18 +70,60 @@ FW.AUSNAHMEN = {
   "CN-": "Das Cyanid-Ion gibt es. Ladung und Dreifachbindung passen nicht ins einfache Armmodell."
 };
 
+/* Gerüste bekannter Stoffe, die die einfache Suche nicht trifft (Schlüssel wie FW.STOFFE; schwere Atome nach Reihenfolge, H füllt den Rest) */
+FW.GERUESTE = {
+  "C2H4O2": "C1-C2 C2=O1 C2-O2",                                                  // Essigsäure CH3–COOH
+  "CH2O3": "C1=O1 C1-O2 C1-O3",                                                   // Kohlensäure (HO)2C=O
+  "C6H12O6": "O1=C1 C1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C2-O2 C3-O3 C4-O4 C5-O5 C6-O6"  // Glucose, offene Kette
+};
+
 /* Bekannte Stoffe für Namen und Alltagsszene */
 FW.STOFFE = {
   "H2O": ["Wasser", "wasser"], "H2O2": ["Wasserstoffperoxid", "flasche"], "CO2": ["Kohlenstoffdioxid", "sprudel"], "CO": ["Kohlenstoffmonoxid", "melder"],
-  "CH4": ["Methan (Erdgas)", "herd"], "NH3": ["Ammoniak", "reiniger"], "O2": ["Sauerstoff", "atmen"], "N2": ["Stickstoff", "luft"], "H2": ["Wasserstoff", "flasche"],
-  "Cl2": ["Chlor", "flasche"], "ClH": ["Chlorwasserstoff (Salzsäure)", "flasche"], "ClNa": ["Natriumchlorid (Kochsalz)", "salz"], "Cl2Mg": ["Magnesiumchlorid", "salz"],
+  "CH4": ["Methan (Erdgas)", "herd"], "H3N": ["Ammoniak", "reiniger"], "O2": ["Sauerstoff", "atmen"], "N2": ["Stickstoff", "luft"], "H2": ["Wasserstoff", "flasche"],
+  "Cl2": ["Chlor", "flasche"], "ClH": ["Chlorwasserstoff (Gas)", "flasche"], "ClNa": ["Natriumchlorid (Kochsalz)", "salz"], "Cl2Mg": ["Magnesiumchlorid", "kristall"],
   "CCaO3": ["Calciumcarbonat (Kalk)", "kalk"], "HNaO": ["Natriumhydroxid", "flasche"], "Al2O3": ["Aluminiumoxid", "stein"], "Fe2O3": ["Eisen(III)-oxid (Rost)", "rost"],
   "CuO": ["Kupfer(II)-oxid", "stein"], "C2H6O": ["Ethanol (Alkohol)", "flasche"], "C6H12O6": ["Glucose (Traubenzucker)", "zucker"], "C3H8": ["Propan", "herd"],
   "C2H6": ["Ethan", "herd"], "C2H4": ["Ethen", "obst"], "C2H2": ["Ethin", "flamme"], "H3O+": ["Oxonium-Ion", "saeure"], "HO-": ["Hydroxid-Ion", "seife"],
-  "H4N+": ["Ammonium-Ion", "duenger"], "MgO": ["Magnesiumoxid", "flamme"], "CaO": ["Calciumoxid (Branntkalk)", "kalk"], "Na+": ["Natrium-Ion", "salz"], "Cl-": ["Chlorid-Ion", "salz"],
+  "H4N+": ["Ammonium-Ion", "duenger"], "MgO": ["Magnesiumoxid", "flamme"], "CaO": ["Calciumoxid (Branntkalk)", "stein"], "Na+": ["Natrium-Ion", "wasser"], "Cl-": ["Chlorid-Ion", "wasser"],
+  "H+": ["Wasserstoff-Ion (Proton)", "saeure"], "O2-": ["Oxid-Ion", "stein"], "CO32-": ["Carbonat-Ion", "kalk"], "CHO3-": ["Hydrogencarbonat-Ion", "sprudel"],
   "He": ["Helium", "ballon"], "Ne": ["Neon", "leuchte"], "Ar": ["Argon", "luft"], "CH4O": ["Methanol", "flasche"], "CH2O": ["Methanal (Formaldehyd)", "flasche"], "CH2O2": ["Methansäure (Ameisensäure)", "flasche"],
-  "C2H4O2": ["Ethansäure (Essigsäure)", "essig"], "CH2O3": ["Kohlensäure", "sprudel"], "H2S": ["Schwefelwasserstoff", "ei"], "Cl2Ca": ["Calciumchlorid", "salz"],
-  "Na2O4S": ["Natriumsulfat", "salz"], "CaH2O2": ["Calciumhydroxid (Kalkwasser)", "kalk"], "ClH4N": ["Ammoniumchlorid (Salmiak)", "salz"], "KNO3": ["Kaliumnitrat", "duenger"], "AgCl": ["Silberchlorid", "salz"]
+  "C2H4O2": ["Ethansäure (Essigsäure)", "essig"], "CH2O3": ["Kohlensäure", "sprudel"], "H2S": ["Schwefelwasserstoff", "ei"], "CaCl2": ["Calciumchlorid", "kristall"],
+  "Na2O4S": ["Natriumsulfat", "kristall"], "CaH2O2": ["Calciumhydroxid (Kalkwasser)", "wasser"], "ClH4N": ["Ammoniumchlorid (Salmiak)", "kristall"], "KNO3": ["Kaliumnitrat", "duenger"], "AgCl": ["Silberchlorid", "niederschlag"]
+};
+
+/* Eigene Sätze zur Alltagsszene je Stoff (Schlüssel wie in FW.STOFFE); ohne Eintrag gilt der Satz der Szene */
+FW.STOFFTEXT = {
+  "ClNa": "Kochsalz besteht aus Ionen. Jedes Körnchen ist ein winziger Kristall.",
+  "Cl2Mg": "Magnesiumchlorid ist ein Salz aus Ionen. Man gewinnt es unter anderem aus Meerwasser.",
+  "CaCl2": "Calciumchlorid ist ein Salz aus Ionen. Es zieht Wasser an und dient als Trockenmittel und Streusalz.",
+  "Na2O4S": "Natriumsulfat ist ein Salz aus Ionen. Man findet es zum Beispiel in Waschpulvern.",
+  "ClH4N": "Ammoniumchlorid (Salmiak) ist ein Salz aus Ionen. Es würzt manche Lakritze.",
+  "AgCl": "Silberchlorid ist ein Salz aus Ionen, das sich kaum in Wasser löst: Es fällt als weißer Niederschlag aus.",
+  "Na+": "Natrium-Ionen gibt es als einzelne Teilchen vor allem gelöst in Wasser, zum Beispiel im Meer.",
+  "Cl-": "Chlorid-Ionen gibt es als einzelne Teilchen vor allem gelöst in Wasser, zum Beispiel im Meer.",
+  "CaO": "Branntkalk entsteht beim Brennen von Kalkstein. Mit Wasser reagiert er heftig und wird heiß.",
+  "CaH2O2": "Kalkwasser ist eine Lösung von Calciumhydroxid in Wasser. Mit Kohlenstoffdioxid wird es trüb – so weist man CO2 nach.",
+  "ClH": "Chlorwasserstoff ist ein stechend riechendes Gas. Löst es sich in Wasser, entsteht Salzsäure.",
+  "CH2O3": "Kohlensäure entsteht, wenn sich Kohlenstoffdioxid in Wasser löst – sie sprudelt im Mineralwasser.",
+  "H2O2": "Verdünntes Wasserstoffperoxid dient zum Bleichen und Desinfizieren.",
+  "H2": "Wasserstoff ist das leichteste aller Gase.",
+  "Cl2": "Chlor ist ein giftiges, gelbgrünes Gas. Man nutzt es zum Desinfizieren, etwa von Schwimmbadwasser.",
+  "HNaO": "Natriumhydroxid ist stark ätzend. In Wasser gelöst heißt es Natronlauge.",
+  "C2H6O": "Ethanol ist der Alkohol in Getränken, Desinfektionsmitteln und Brennspiritus.",
+  "CH4O": "Methanol ist giftig und darf nicht getrunken werden.",
+  "CH2O": "Methanal (Formaldehyd) ist ein stechend riechendes Gas. In Wasser gelöst konserviert es als Formalin.",
+  "CH2O2": "Ameisensäure steckt im Gift der Ameisen und in Brennnesseln.",
+  "Al2O3": "Aluminiumoxid bildet Edelsteine wie Rubin und Saphir und dient als Schleifmittel (Korund).",
+  "CuO": "Kupfer(II)-oxid ist ein schwarzes Pulver. Es entsteht, wenn Kupfer an der Luft stark erhitzt wird.",
+  "MgO": "Magnesium verbrennt mit grellweißem Licht. Dabei entsteht Magnesiumoxid.",
+  "N2": "Knapp vier Fünftel der Luft bestehen aus Stickstoff.",
+  "Ar": "Argon macht nur etwa 1 % der Luft aus und reagiert kaum mit anderen Stoffen.",
+  "H4N+": "Ammonium-Ionen stecken in vielen Düngern.",
+  "H+": "In Wasser hängt sich H⁺ sofort an ein Wassermolekül: Es entsteht H₃O⁺. Das macht Lösungen sauer.",
+  "O2-": "Oxid-Ionen stecken in vielen Gesteinen und im Rost – immer zusammen mit Metall-Ionen.",
+  "CHO3-": "Hydrogencarbonat-Ionen stecken in Mineralwasser und im Natron von Backpulver.",
+  "KNO3": "Kaliumnitrat ist ein Salz aus Ionen und versorgt Pflanzen als Dünger mit Kalium und Stickstoff."
 };
 
 /* Beispiele im Pult */

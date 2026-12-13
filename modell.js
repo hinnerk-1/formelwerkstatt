@@ -17,7 +17,15 @@ FW.lesen = text => {
   // Ladung am Ende
   let ende = s.length;
   const m = s.match(/^(.*?)(\s*\^\s*|\s+)?(\d?)([+-]+)\s*$/);
-  if (m && m[1].trim()) {
+  const mv = m ? null : s.match(/^(.*?)(\s*\^\s*|\s+)?([+-])(\d)\s*$/);   // Vorzeichen vor der Zahl: Mg+2, SO4-2
+  if (mv && mv[1].trim()) {
+    const body = mv[1], zeichen = mv[3], dig = mv[4];
+    r.ladung = (zeichen === "+" ? 1 : -1) * (+dig || 1);
+    ende = body.length;
+    for (let j = ende; j < s.length; j++) if (s[j].trim()) Z[j].k = "lad";
+    const vz = s.indexOf(zeichen + dig, ende);
+    r.warn.push({ pos: vz, t: `Üblich ist die Schreibweise ${body.trim()}${/\d$/.test(body.trim()) ? " " : ""}${+dig > 1 ? dig : ""}${zeichen === "+" ? "+" : "-"}: erst die Zahl, dann das Vorzeichen. Hier gelesen als ${+dig > 1 ? dig + " " : ""}${zeichen === "+" ? "positive" : "negative"} Ladung${+dig > 1 ? "en" : ""}.` });
+  } else if (m && m[1].trim()) {
     const body = m[1], sep = m[2] || "", dig = m[3], zeichen = m[4];
     let betrag = zeichen.length, nimmZiffer = false;
     if (dig) {
@@ -25,6 +33,7 @@ FW.lesen = text => {
       else if (/^[A-Z][a-z]?$/.test(body.trim())) nimmZiffer = true;      // Mg2+ , Fe3+
       else if (/\d$/.test(body)) nimmZiffer = true;                        // SO42- , CO32-
     }
+    if (nimmZiffer && zeichen.length > 1) r.fehler.push({ pos: body.length + (sep ? sep.length : 0), t: `Zahl und mehrere Vorzeichen zugleich sind doppelt gemeint. Schreibe entweder die Zahl (${body.trim()}${dig}${zeichen[0]}) oder die Vorzeichen (${body.trim()}${zeichen}).` });
     if (nimmZiffer) betrag = +dig * zeichen.length || zeichen.length;
     r.ladung = (zeichen[0] === "+" ? 1 : -1) * betrag;
     ende = body.length + (nimmZiffer ? 0 : dig.length);
@@ -106,10 +115,19 @@ FW.hill = (anz, q = 0) => {
   const reihe = hatC ? ["C", ...(anz.H ? ["H"] : []), ...ks.filter(k => k !== "C" && k !== "H").sort()] : ks.sort();
   return reihe.map(k => k + (anz[k] > 1 ? anz[k] : "")).join("") + (q ? (Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "-") : "");
 };
-const formelText = (anz, q) => {   // gut lesbar: Metall vorn, C/H wie Hill
+/* Übliche Reihenfolge: Metall zuerst; sonst nach Elektronegativität aufsteigend (B, Si, C, Sb, As, P, N, H, Te, Se, S, I, Br, Cl, O, F) */
+const EN = ["B", "Si", "C", "Sb", "As", "P", "N", "H", "Te", "Se", "S", "I", "Br", "Cl", "O", "F"];
+const nachEN = (a, b) => ((EN.indexOf(a) + 1 || 99) - (EN.indexOf(b) + 1 || 99)) || (a < b ? -1 : 1);
+const formelText = (anz, q) => {
   const ks = Object.keys(anz), met = ks.filter(k => E[k] && E[k].art === "m"), rest = ks.filter(k => !met.includes(k));
-  const reihe = [...met, ...(anz.C ? ["C"] : []), ...(anz.H && !met.length ? ["H"] : []), ...rest.filter(k => k !== "C" && k !== "H").sort((a, b) => (E[a].arme || 0) - (E[b].arme || 0)), ...(anz.H && met.length ? ["H"] : [])];
-  return reihe.filter((k, i, a) => a.indexOf(k) === i).map(k => k + (anz[k] > 1 ? anz[k] : "")).join("") + (q ? (Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "−") : "");
+  const ohneHO = rest.filter(k => k !== "H" && k !== "O").sort(nachEN);
+  let reihe;
+  if (met.length) reihe = [...met, ...rest.filter(k => k !== "H").sort(nachEN), ...rest.filter(k => k === "H")];          // NaOH, Na2SO4
+  else if (anz.C) reihe = anz.C === 1 && anz.H === 2 && anz.O === 3 && ks.length === 3 ? ["H", "C", "O"] : ["C", ...rest.filter(k => k === "H"), ...rest.filter(k => k !== "C" && k !== "H").sort(nachEN)];   // CH4, C2H6O, H2CO3
+  else if (anz.H && anz.O && ohneHO.length) reihe = ["H", ...ohneHO, "O"];                                                 // Säuren: HNO3, H2SO4, H3PO4
+  else if (anz.H === 1 && anz.O === 1 && ks.length === 2 && q < 0) reihe = ["O", "H"];                                      // OH-
+  else reihe = [...ks].sort(nachEN);
+  return reihe.map(k => k + (anz[k] > 1 ? anz[k] : "")).join("") + (q ? (Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "−") : "");
 };
 FW.formelText = formelText;
 
@@ -138,16 +156,36 @@ function versuch(atome, ordnung, wahlT) {
   const summeFrei = frei.reduce((a, b) => a + b, 0);
   return { bind, frei, ring, bb, nb, summeFrei, teile, wert: summeFrei + 100 * (teile - 1) };
 }
-function geruest(atome) {
+/* Bekannte Stoffe: Gerüst aus FW.GERUESTE (schwere Atome nach Reihenfolge, z. B. „C1-C2 C2=O1“); H füllt die übrigen Arme */
+function ausVorlage(atome, spec) {
+  const n = atome.length, frei = atome.map(a => a.v), bind = [], nb = Array.from({ length: n }, () => []), nr = {};
+  atome.forEach((a, k) => { (nr[a.sym] = nr[a.sym] || []).push(k); });
+  const atom = t => { const m = t.match(/^([A-Z][a-z]?)(\d+)$/); return m && nr[m[1]] ? nr[m[1]][+m[2] - 1] : undefined; };
+  const verbinde = (a, b, o) => { bind.push({ a, b, o }); nb[a].push(b); nb[b].push(a); frei[a] -= o; frei[b] -= o; };
+  for (const t of spec.split(/\s+/)) {
+    const m = t.match(/^(\w+)([-=#])(\w+)$/), a = m && atom(m[1]), b = m && atom(m[3]);
+    if (a === undefined || b === undefined) return null;
+    verbinde(a, b, "-=#".indexOf(m[2]) + 1);
+  }
+  const hs = (nr.H || []).filter(k => !nb[k].length);
+  atome.forEach((x, k) => { if (x.sym !== "H") while (frei[k] > 0 && hs.length) verbinde(hs.shift(), k, 1); });
+  if (hs.length || frei.some(f => f !== 0)) return null;
+  return { bind, frei, ring: false, bb: atome.map((_, k) => k).filter(k => atome[k].v >= 2), nb, summeFrei: 0, teile: 1, wert: 0 };
+}
+/* O–O-Bindungen gibt es fast nur in Peroxiden: Gerüste ohne sie bevorzugen */
+const ooZahl = (atome, g) => g.bind.filter(q => atome[q.a].sym === "O" && atome[q.b].sym === "O").length;
+function geruest(atome, key) {
+  if (key && FW.GERUESTE[key]) { const v = ausVorlage(atome, FW.GERUESTE[key]); if (v) return v; }
   const n = atome.length, idx = atome.map((_, i) => i);
   const nachV = [...idx].sort((a, b) => atome[b].v - atome[a].v);
   const mitte = []; nachV.forEach((x, k) => k % 2 ? mitte.unshift(x) : mitte.push(x));   // höchste Bindigkeit in die Mitte
-  let best = versuch(atome, mitte);
-  if (best.wert === 0) return best;
+  const guete = g => g.wert * 1000 + ooZahl(atome, g);
+  let best = versuch(atome, mitte), bg = guete(best);
+  if (bg === 0) return best;
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let k = 0; k < 400 && best.wert > 0; k++) {
+  for (let k = 0; k < 400 && bg > 0; k++) {
     const o = [...idx]; for (let j = o.length - 1; j > 0; j--) { const z = Math.floor(rnd() * (j + 1)); [o[j], o[z]] = [o[z], o[j]]; }
-    const v = versuch(atome, o, rnd); if (v.wert < best.wert) best = v;
+    const v = versuch(atome, o, rnd), vg = guete(v); if (vg < bg) { best = v; bg = vg; }
   }
   return best;
 }
@@ -159,7 +197,7 @@ function molekuelGeht(anz, q) {
   if (atome.length === 1) return atome[0].v === 0;
   const sum = atome.reduce((a, x) => a + x.v, 0);
   if (sum % 2) return false;
-  return geruest(atome).wert === 0 && !FW.AUSNAHMEN[FW.hill(anz, q)];
+  return geruest(atome, FW.hill(anz, q)).wert === 0 && !FW.AUSNAHMEN[FW.hill(anz, q)];
 }
 /* Atome mit Bindigkeit; Ladung verändert die Armzahl eines O/N/S/P-Atoms */
 function atomListe(teile, q) {
@@ -167,13 +205,13 @@ function atomListe(teile, q) {
   for (const t of teile) for (let k = 0; k < t.n; k++) { const e = E[t.sym]; if (!e || e.art !== "nm") return null; atome.push({ sym: t.sym, v: e.arme, tok: t.id, q: 0 }); }
   let rest = q;
   const kandidaten = ["O", "N", "S", "P", "C"];
-  while (rest > 0) { const a = kandidaten.map(s => atome.find(x => x.sym === s && !x.q)).find(Boolean) || atome.find(x => !x.q); if (!a) break; a.v++; a.q = 1; rest--; }
-  while (rest < 0) { const a = ["O", "S", "N"].map(s => atome.find(x => x.sym === s && !x.q)).find(Boolean); if (!a) return atome; a.v--; a.q = -1; rest++; }
+  while (rest > 0) { const a = kandidaten.map(s => atome.find(x => x.sym === s && !x.q)).find(Boolean); if (!a) return null; a.v++; a.q = 1; rest--; }
+  while (rest < 0) { const a = ["O", "S", "N"].map(s => atome.find(x => x.sym === s && !x.q)).find(Boolean); if (!a) return null; a.v--; a.q = -1; rest++; }
   return atome;
 }
 
 /* ---------- Prüfen ---------- */
-FW.pruefen = text => {
+function pruefenKern(text) {
   const r = FW.lesen(text);
   const a = { r, typ: "leer", status: "leer", satz: "", gruende: [], vorschlag: [] };
   if (!r.text.trim()) return a;
@@ -196,20 +234,36 @@ FW.pruefen = text => {
     if (met.length > 1) { a.typ = "neutral"; a.status = "grau"; a.satz = "Zwei verschiedene Metalle: Das ist eine Legierung oder ein Doppelsalz – im Modell nicht vorgesehen."; return a; }
     const M = met[0], em = E[M];
     if (syms.length === 1) {
-      if (q) { a.typ = "ion"; const ok = em.kat.includes(q); a.status = ok && anz[M] === 1 ? "gruen" : "rot"; a.ionen = [{ sym: M, q, tok: r.toks[0].id }]; a.satz = ok ? `Ein ${em.name}-Atom gibt ${q} Elektron${q > 1 ? "en" : ""} ab und wird zum ${em.name}-Ion ${M}${FW.hoch(q)}.` : `${em.name} bildet ${em.kat.map(k => k + "+").join(" oder ")}-Ionen, nicht ${Math.abs(q)}${q > 0 ? "+" : "−"}.`; if (!ok) a.vorschlag = [M + (em.kat[0] > 1 ? em.kat[0] : "") + "+"]; return a; }
+      if (q) { a.typ = "ion"; const ok = em.kat.includes(q); a.status = ok && anz[M] === 1 ? "gruen" : "rot"; a.ionen = [{ sym: M, q, tok: r.toks[0].id }]; a.satz = ok && anz[M] > 1 ? `Ein ${em.name}-Ion ist ein einzelnes Atom mit Ladung und steht ohne Index: ${M}${FW.hoch(q)}. Die ${anz[M]} hinter ${M} hieße ${anz[M]} Atome in einem Teilchen.` : ok ? `Ein ${em.name}-Atom gibt ${q} Elektron${q > 1 ? "en" : ""} ab und wird zum ${em.name}-Ion ${M}${FW.hoch(q)}.` : `${em.name} bildet ${em.kat.map(k => k + "+").join(" oder ")}-Ionen, nicht ${Math.abs(q)}${q > 0 ? "+" : "−"}.`; if (!ok) a.vorschlag = [M + (em.kat[0] > 1 ? em.kat[0] : "") + "+"]; else if (anz[M] > 1) a.vorschlag = [M + (q > 1 ? q : "") + "+"]; return a; }
       a.typ = "metall"; a.status = anz[M] === 1 ? "gruen" : "orange";
       a.satz = anz[M] === 1 ? `${em.name} ist ein Metall: Viele Atome bilden ein Metallgitter. Die Formel ist nur das Symbol ${M}.` : `Metalle schreibt man ohne Index: ${M}. Im Metallgitter gibt es keine kleinen Gruppen aus ${anz[M]} Atomen.`;
-      a.metall = { sym: M, tok: r.toks[0].id }; return a;
+      a.metall = { sym: M, tok: r.toks[0].id }; if (anz[M] > 1) a.vorschlag = [M]; return a;
     }
     return salz(a, M, r);
   }
-  // Molekülion allein (Sulfat, Nitrat …): gibt es, Armmodell reicht nicht
+  // Einatomige Nichtmetall-Ionen (Cl⁻, O²⁻, N³⁻, H⁺, H⁻ …)
+  if (syms.length === 1 && q && anz[syms[0]] === 1) {
+    const s = syms[0], e = E[s], ok = e.an === q || (s === "H" && q === 1), k = Math.abs(q);
+    a.typ = "ion"; a.status = ok ? "gruen" : "rot"; a.ionen = [{ sym: s, q, tok: r.toks[0].id }];
+    if (ok && q > 0) a.satz = "Ein Wasserstoff-Atom gibt sein einziges Elektron ab. Übrig bleibt der Kern: das Wasserstoff-Ion H⁺, ein einzelnes Proton. In Wasser bleibt es nicht allein, sondern hängt sich an ein Wassermolekül – so entsteht H₃O⁺.";
+    else if (ok) a.satz = `Ein ${e.name}-Atom nimmt ${k} Elektron${k > 1 ? "en" : ""} auf und wird zum ${e.anName}-Ion ${s}${FW.hoch(q)}. Damit hat es keine freien Arme mehr. Solche Ionen kommen in Salzen vor, immer zusammen mit positiven Ionen.`;
+    else if (e.an) { a.satz = `${e.name} bildet ${s}${FW.hoch(e.an)}-Ionen (${e.anName})${s === "H" ? " oder H⁺-Ionen" : ""}, nicht ${s}${FW.hoch(q)}. Ein Nichtmetall-Atom nimmt so viele Elektronen auf, wie es Arme hat.`; a.vorschlag = [s + (Math.abs(e.an) > 1 ? Math.abs(e.an) : "") + "-"]; }
+    else a.satz = `${e.name} bildet keine einfachen Ionen, sondern verbindet sich über seine ${e.arme} Arme mit anderen Atomen.`;
+    return a;
+  }
+  // Molekülion allein (Sulfat, Nitrat …)
   const mi = FW.IONEN.find(x => gleich(x.z, anz) && !["OH", "NH4"].includes(x.f));
-  if (mi && !r.koeff_ignoriert) {
-    a.typ = "molion"; const passt = mi.q === q;
+  if (mi) {
+    const passt = mi.q === q, kopf = `Das ist das ${mi.name}-Ion ${mi.f}${FW.hoch(mi.q)}. Es kommt in Salzen vor und bleibt dort als Gruppe zusammen.`;
+    if (passt && !mi.innen) {   // Carbonat, Hydrogencarbonat: geht im Armmodell auf
+      const m = molekuel(a, r);
+      if (m.status === "gruen") { m.satz = (r.koeff > 1 ? `${r.koeff} einzelne ${mi.name}-Ionen. ` : "") + `${kopf} ${m.satz.replace(/^\d+ einzelne Ionen\. /, "")}`; return m; }
+      Object.assign(a, { typ: "leer", status: "leer", satz: "", gruende: [], vorschlag: [], atome: undefined, geruest: undefined });
+    }
+    a.typ = "molion";
     a.status = passt ? "gruen" : "rot";
     a.molion = { ...mi, toks: r.toks.map(t => t.id) };
-    a.satz = passt ? `Das ist das ${mi.name}-Ion ${mi.f}${FW.hoch(mi.q)}. Es kommt in Salzen vor und bleibt dort als Gruppe zusammen. Im Inneren bildet ${mi.f[0] === "H" ? mi.f[1] : mi.f[0]} mehr Bindungen, als das einfache Armmodell zeigt.` : `${mi.f} kommt als ${mi.name}-Ion mit der Ladung ${Math.abs(mi.q) > 1 ? Math.abs(mi.q) : ""}${mi.q > 0 ? "+" : "−"} vor.`;
+    a.satz = passt ? `${kopf} ${mi.innen}` : `${mi.f} kommt als ${mi.name}-Ion mit der Ladung ${Math.abs(mi.q) > 1 ? Math.abs(mi.q) : ""}${mi.q > 0 ? "+" : "−"} vor.`;
     if (!passt) a.vorschlag = [mi.f + (Math.abs(mi.q) > 1 ? Math.abs(mi.q) : "") + (mi.q > 0 ? "+" : "-")];
     return a;
   }
@@ -219,6 +273,18 @@ FW.pruefen = text => {
   // Ausnahmen
   if (FW.AUSNAHMEN[key]) { a.typ = "ausnahme"; a.status = "violett"; a.satz = FW.AUSNAHMEN[key]; return molekuel(a, r, true); }
   return molekuel(a, r);
+}
+/* Koeffizient (große Zahl davor) zählt Teilchen – bei Molekülen erklärt molekuel() das selbst */
+FW.pruefen = text => {
+  const a = pruefenKern(text), k = a.r.koeff;
+  if (k > 1 && ["gruen", "orange"].includes(a.status)) {
+    if (a.typ === "salz") { const { kat, an } = a.ionen; a.satz += ` Die ${k} davor zählt Formeleinheiten: ${k} × ${salzText(kat.sym, kat.n, an, an.n)} sind ${k * kat.n} ${kat.name}-Ion${k * kat.n > 1 ? "en" : ""} und ${k * an.n} ${an.name}-Ion${k * an.n > 1 ? "en" : ""}. Am Verhältnis ändert sie nichts.`; }
+    else if (a.typ === "ion") { const i = a.ionen[0], e = E[i.sym]; a.satz = `${k} einzelne ${e.art === "m" ? e.name : i.q > 0 ? "Wasserstoff" : e.anName}-Ionen. ` + a.satz; }
+    else if (a.typ === "molion") a.satz = `${k} einzelne ${a.molion.name}-Ionen. ` + a.satz;
+    else if (a.typ === "edelgas") a.satz = `${k} einzelne ${E[a.atome[0].sym].name}-Atome. ` + a.satz;
+    else if (a.typ === "metall" && a.status === "gruen") a.satz = `Die ${k} davor zählt Atome: ${k} ${E[a.metall.sym].name}-Atome. ` + a.satz;
+  }
+  return a;
 };
 const gruppenAnz = g => { const z = {}; for (const t of g.toks) z[t.sym] = (z[t.sym] || 0) + t.n; return z; };
 const gleich = (x, y) => { const a = Object.keys(x), b = Object.keys(y); return a.length === b.length && a.every(k => x[k] === y[k]); };
@@ -229,7 +295,7 @@ function molekuel(a, r, ausnahme) {
   if (!atome) { a.status = "grau"; a.satz = "Diese Kombination kennt das Modell nicht."; return a; }
   if (atome.length > 30) { a.status = "grau"; a.satz = "Das Molekül ist zu groß für das Modell (mehr als 30 Atome)."; return a; }
   a.atome = atome;
-  const g = atome.length === 1 ? { bind: [], frei: [atome[0].v], ring: false, bb: atome[0].v >= 2 ? [0] : [], nb: [[]], summeFrei: atome[0].v, teile: 1, wert: atome[0].v } : geruest(atome);
+  const g = atome.length === 1 ? { bind: [], frei: [atome[0].v], ring: false, bb: atome[0].v >= 2 ? [0] : [], nb: [[]], summeFrei: atome[0].v, teile: 1, wert: atome[0].v } : geruest(atome, FW.hill(r.anz, r.ladung));
   a.geruest = g;
   const sum = atome.reduce((s, x) => s + x.v, 0), anzB = g.bind.reduce((s, b) => s + b.o, 0);
   a.arme = sum; a.gebunden = 2 * anzB; a.freiSumme = g.summeFrei;
@@ -240,14 +306,14 @@ function molekuel(a, r, ausnahme) {
   } else if (g.summeFrei === 0) {
     a.status = "gruen";
     const dz = g.bind.filter(b => b.o === 2).length, tz = g.bind.filter(b => b.o === 3).length;
-    a.satz = `Alle ${sum} Arme sind verbunden: ${anzB} Bindung${anzB === 1 ? "" : "en"}${dz ? `, davon ${dz} Doppel` : ""}${tz ? `${dz ? " und" : ", davon"} ${tz} Dreifach` : ""}${dz || tz ? "bindung" + ((dz + tz) > 1 ? "en" : "") : ""}.` + (r.ladung ? ` Die Ladung ${r.ladung > 0 ? "+" : "−"} ändert die Armzahl eines Atoms.` : "");
-    if (r.koeff > 1) a.satz = `${r.koeff} einzelne Moleküle. ` + a.satz;
+    a.satz = `Alle ${sum} Arme sind verbunden: ${anzB} Bindung${anzB === 1 ? "" : "en"}${dz ? `, davon ${dz} Doppel` : ""}${tz ? `${dz ? " und" : ", davon"} ${tz} Dreifach` : ""}${dz || tz ? "bindung" + ((dz + tz) > 1 ? "en" : "") : ""}.` + (r.ladung ? ` Die Ladung ${Math.abs(r.ladung) > 1 ? Math.abs(r.ladung) : ""}${r.ladung > 0 ? "+" : "−"} ändert die Armzahl ${Math.abs(r.ladung) > 1 ? `von ${Math.abs(r.ladung)} Atomen` : "eines Atoms"} (violett markiert).` : "");
+    if (r.koeff > 1) a.satz = `${r.koeff} einzelne ${r.ladung ? "Ionen" : "Moleküle"}. ` + a.satz;
     return a;
   }
   else {
   a.status = "rot";
   const maxA = atome.reduce((m, x) => x.v > m.v ? x : m, atome[0]), rest = sum - maxA.v;
-  if (atome.length === 1) a.satz = `Ein einzelnes ${E[maxA.sym].name}-Atom hat ${maxA.v} freie Arm${maxA.v > 1 ? "e" : ""}. Allein ist es nicht stabil.`;
+  if (atome.length === 1) a.satz = `Ein einzelnes ${E[maxA.sym].name}-Atom hat ${maxA.v} ${maxA.v > 1 ? "freie Arme" : "freien Arm"}. Allein ist es nicht stabil.`;
   else if (sum % 2) a.satz = `Zusammen haben die Atome ${sum} Arme – eine ungerade Zahl. Jede Bindung braucht zwei Arme, also bleibt immer einer frei.`;
   else if (maxA.v > rest) a.satz = `${E[maxA.sym].name} hat ${maxA.v} Arme, alle anderen Atome zusammen nur ${rest}.`;
   else if (sum / 2 < atome.length - 1) a.satz = `Die Arme reichen nicht, um alle ${atome.length} Atome zu verbinden.`;
@@ -302,10 +368,16 @@ function salz(a, M, r, amm) {
     a.name = nameSalz; return a;
   }
   a.status = "rot";
+  if (soll && nk * qk === minus) {   // Ionen gleichen sich aus, aber die Formel trägt eine Gesamtladung
+    a.geladenesSalz = true;
+    a.satz = `Ein Salz ist nach außen elektrisch neutral: Die Ionen gleichen sich hier schon aus (+${nk * qk} und −${minus}). Eine Gesamtladung hinter der Formel passt nicht dazu.`;
+    a.vorschlag = [salzText(katT.sym, nk, an, na)];
+    return a;
+  }
   a.satz = `${katT.name} bildet ${katT.sym}${FW.hoch(qk)}-Ionen, ${an.name} ${an.f}${FW.hoch(an.q)}-Ionen. Bei ${nk} : ${na} stehen +${nk * qk} gegen −${minus}. Die Ladung eines Ions ändert sich nicht – ausgleichen geht nur über die Anzahl.`;
   const vs = []; for (const c of katT.q) { const l = c * Math.abs(an.q) / gcd(c, Math.abs(an.q)); vs.push(salzText(katT.sym, l / c, an, l / Math.abs(an.q))); }
   a.vorschlag = [...new Set(vs)];
   return a;
 }
-const salzText = (k, nk, an, na) => (k === "NH4" && nk > 1 ? `(NH4)${nk}` : k + (nk > 1 ? nk : "")) + (an.gruppe && na > 1 ? `(${an.f})${na}` : an.f + (na > 1 ? na : ""));
+const salzText = FW.salzText = (k, nk, an, na) => (k === "NH4" && nk > 1 ? `(NH4)${nk}` : k + (nk > 1 ? nk : "")) + (an.gruppe && na > 1 ? `(${an.f})${na}` : an.f + (na > 1 ? na : ""));
 }
