@@ -41,14 +41,14 @@ FW.lesen = text => {
     if (!d) return;
     if (d[0] === "0") {   // H0 → Null statt O
       Z[a].k = "warn"; Z[a].t = "Null statt Buchstabe O?";
-      r.warn.push({ pos: a, t: "Die Null sieht aus wie ein O. Gemeint ist wohl der Buchstabe O (Sauerstoff)." });
+      r.warn.push({ pos: a, t: "Die 0 (Null) ist kein O – gemeint ist wohl Sauerstoff." });
       i = a + 1; neuesToken("O", a, a + 1, true); index(r.toks[r.toks.length - 1]); return;
     }
     if (d.length >= 2 && d.endsWith("0") && +d > 12) {   // H30 → H3 + O
       const z = a + d.length - 1; i = z; d = d.slice(0, -1);
       setzeIndex(tok, d, a);
       Z[z].k = "warn"; Z[z].t = "Null statt Buchstabe O?";
-      r.warn.push({ pos: z, t: "Die Null sieht aus wie ein O. Gemeint ist wohl der Buchstabe O (Sauerstoff)." });
+      r.warn.push({ pos: z, t: "Die 0 (Null) ist kein O – gemeint ist wohl Sauerstoff." });
       i = z + 1; neuesToken("O", z, z + 1, true); index(r.toks[r.toks.length - 1]); return;
     }
     setzeIndex(tok, d, a);

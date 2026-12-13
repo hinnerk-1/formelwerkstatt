@@ -56,6 +56,7 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
 .status[data-s="gruen"] { background: var(--gruen); } .status[data-s="rot"] { background: var(--rot); }
 .status[data-s="orange"] { background: var(--orange); } .status[data-s="violett"] { background: var(--violett); }
 .status[data-s="leer"] { background: transparent; color: var(--leise); }
+.status .kurz { display: none; }
 
 .auswahl { display: flex; align-items: center; gap: 12px; margin: 8px 16px 0; padding: 4px 4px 4px 14px; border-radius: 12px; background: rgba(14, 107, 115, .08); font-size: 14px; }
 .auswahl b { font-family: var(--mono); }
@@ -137,23 +138,36 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
 }
 /* ---------- Handy ---------- */
 @media (max-width: 699px) {
-  .seite { padding: 16px; }
-  .lead { display: none; }
-  h1 { font-size: 28px; }
-  .kopf { margin-bottom: 12px; }
-  .buehne { gap: 12px; }
-  .held { height: 640px; border-radius: 16px; }
-  .eingabezeile { flex-wrap: wrap; gap: 8px; padding: 12px 12px 0; }
-  .eingabe { height: 56px; flex-basis: 100%; }
-  .eingabe input, .spiegel { font-size: 26px; line-height: 56px; padding: 0 14px; }
-  .status { min-height: 36px; font-size: 14px; }
-  .tipp { display: none; }
-  .werte { grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 8px; }
-  .werte div { min-height: 0; padding: 4px 8px; }
-  .werte dd { font-size: 15px; margin: 0; }
-  .erklaer { padding: 10px 14px 12px; font-size: 14px; }
-  .pult { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .kasten { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* Ein Blick: Formelfeld, Modell und Baukasten ohne Scrollen */
+  .seite { padding: 10px 12px 24px; }
+  .lead, .kopf .kicker { display: none; }
+  h1 { font-size: 22px; }
+  .kopf { margin-bottom: 8px; }
+  .buehne { gap: 8px; }
+  .held { height: auto; border-radius: 16px; }
+  .eingabezeile { gap: 8px; padding: 10px 10px 0; }
+  .eingabe { height: 52px; }
+  .eingabe input, .spiegel { font-size: 24px; line-height: 52px; padding: 0 12px; }
+  .status { min-height: 40px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  .status .lang { display: none; }
+  .status .kurz { display: inline; }
+  .auswahl { margin: 6px 10px 0; }
+  .flaeche { flex: none; height: 190px; }
+  .tipp, .werte { display: none; }
+  .erklaer { padding: 8px 12px 10px; min-height: 0; font-size: 13.5px; line-height: 1.4; }
+  .erklaer .warnung { font-size: 13px; margin-top: 4px; }
+  .vorschlaege { margin-top: 6px; }
+  .vorschlaege button { min-height: 36px; }
+  .pult { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .karte { padding: 10px; gap: 6px; }
+  .karte > .unter:first-of-type { display: none; }
+  .kasten { order: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .kasten button { min-height: 44px; }
+  .kasten button small { font-size: 9px; }
+  #werkzeug { order: 2; margin-top: 0; }
+  #ansicht { order: 3; margin-top: 4px; }
+  .karte > .unter:last-of-type { order: 4; }
+  .beispiele { order: 5; }
   .karten { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

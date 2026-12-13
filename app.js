@@ -64,7 +64,7 @@ function zeichneMolekuel(a, W, H) {
   const L0 = anordnen(a), at = a.atome, ausn = a.typ === "ausnahme", strich = z.ansicht === "strich";
   const kopien = Math.min(a.r.koeff, 4), xs = L0.pos.map(p => p[0]), ys = L0.pos.map(p => p[1]);
   const pad = .9, bx0 = Math.min(...xs) - pad, bx1 = Math.max(...xs) + pad, by0 = Math.min(...ys) - pad, by1 = Math.max(...ys) + pad, bw = bx1 - bx0, gap = .9;
-  const gesW = kopien * bw + (kopien - 1) * gap, D = Math.min(130, (W - 48) / gesW, (H - 56) / (by1 - by0)), ox = (W - gesW * D) / 2 - bx0 * D, oy = H / 2 + 10 + (by0 + by1) / 2 * D;
+  const gesW = kopien * bw + (kopien - 1) * gap, rand = H < 260 ? 10 : 56, D = Math.min(130, (W - 24) / gesW, (H - rand) / (by1 - by0)), ox = (W - gesW * D) / 2 - bx0 * D, oy = H / 2 + (H < 260 ? 0 : 10) + (by0 + by1) / 2 * D;
   const farben = at.map(x => E[x.sym].farbe);
   let s = verlauf(farben);
   for (let c = 0; c < kopien; c++) {
@@ -184,7 +184,9 @@ function anzeigen() {
   $("spiegel").scrollLeft = $("formel").scrollLeft;
   const schreib = a.status === "gruen" && r.warn.length;
   $("status").dataset.s = a.typ === "fehler" ? "rot" : schreib ? "orange" : a.status;
-  $("status").textContent = a.typ === "fehler" ? "Eingabe prüfen" : schreib ? "✓ geht auf · Schreibweise!" : STATUS[a.status] || "";
+  const lang = a.typ === "fehler" ? "Eingabe prüfen" : schreib ? "✓ geht auf · Schreibweise!" : STATUS[a.status] || "";
+  const kurz = a.typ === "fehler" ? "✗ Eingabe" : schreib ? "✓ Schreibweise" : { gruen: "✓ geht auf", rot: "✗ geht nicht", orange: "! kürzen", violett: "Ausnahme", grau: "? offen", leer: "" }[a.status] || "";
+  $("status").innerHTML = `<span class="lang">${lang}</span><span class="kurz">${kurz}</span>`;
   // Auswahl
   const t = z.tok !== null ? r.toks[z.tok] : null;
   $("auswahl").hidden = !t;
