@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Formelwerkstatt · Chemische Formeln zum Anfassen</title>
+<meta name="description" content="Tippe eine chemische Formel ein und sieh sie als Modell: Kugeln mit Armen, Valenzstriche, Ionen mit Ladung. Das Modell zeigt sofort, ob die Formel aufgeht – und warum nicht.">
+<meta name="theme-color" content="#eceee9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e6b73'/%3E%3Cpath d='M18 40 L32 28 L46 40' stroke='%23e7ebe6' stroke-width='5' fill='none'/%3E%3Ccircle cx='32' cy='28' r='11' fill='%23e2403a'/%3E%3Ccircle cx='17' cy='41' r='7' fill='%23fff'/%3E%3Ccircle cx='47' cy='41' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="daten.js" defer></script>
+<script src="modell.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="seite">
+  <header class="kopf">
+    <div>
+      <p class="kicker">Chemie · Formeln · Klasse 7–10</p>
+      <h1>Die Formelwerkstatt</h1>
+    </div>
+    <p class="lead">Tippe eine Formel ein. Jedes Zeichen wird zu einem Teil des Modells – und das Modell zeigt, ob sie aufgeht.</p>
+  </header>
+
+  <main class="buehne">
+    <section class="held" id="held" aria-label="Modell">
+      <div class="eingabezeile">
+        <label class="eingabe" for="formel">
+          <span class="spiegel" id="spiegel" aria-hidden="true"></span>
+          <input id="formel" type="text" value="H2O" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="erklaer" aria-label="Formel">
+        </label>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+      <div class="auswahl" id="auswahl" hidden></div>
+      <div class="flaeche">
+        <p class="tipp" id="tipp">Kugel antippen: zeigt ihr Zeichen in der Formel</p>
+        <svg id="sys" role="img" aria-labelledby="erklaer"></svg>
+      </div>
+      <dl class="werte" id="werte"></dl>
+      <div class="erklaer" id="erklaer" aria-live="polite"></div>
+    </section>
+
+    <aside class="pult" aria-label="Baukasten und Beispiele">
+      <div class="karte">
+        <div class="seg" id="ansicht" role="group" aria-label="Darstellung">
+          <button type="button" data-v="kugel" aria-pressed="true">Kugeln und Arme</button>
+          <button type="button" data-v="strich" aria-pressed="false">Valenzstriche</button>
+        </div>
+        <p class="unter">Baukasten: antippen fügt das Element an</p>
+        <div class="kasten" id="kasten"></div>
+        <div class="knoepfe" id="werkzeug">
+          <button type="button" data-w="plus">Ladung +</button>
+          <button type="button" data-w="minus">Ladung −</button>
+          <button type="button" data-w="zurueck" aria-label="Letztes Zeichen löschen">⌫</button>
+          <button type="button" data-w="leer">Leeren</button>
+        </div>
+        <p class="unter">Beispiele</p>
+        <div class="beispiele" id="beispiele"></div>
+      </div>
+      <figure class="szene">
+        <div class="szene-bild" id="szene" aria-hidden="true"></div>
+        <figcaption id="szene-satz"></figcaption>
+      </figure>
+    </aside>
+  </main>
+
+  <section class="pruefen" aria-labelledby="pruefen-titel">
+    <h2 id="pruefen-titel">Stimmt das?</h2>
+    <p class="sub">Diese Sätze hört man oft. Überlege zuerst selbst, dann tippt das Modell die passende Formel ein.</p>
+    <div class="karten" id="karten"></div>
+  </section>
+
+  <footer class="fuss">Das Modell prüft nach einfachen Regeln (Bindigkeit, Ladungsausgleich) und zeigt ein mögliches Gerüst – nicht unbedingt die echte Form des Moleküls. Quellen: <a href="RECHERCHE.md">RECHERCHE.md</a></footer>
+</div>
+<script>/* iOS: Doppeltipp-Zoom abfangen; der zweite Tipp wirkt trotzdem */
+{let t0=0,sx=0,sy=0;document.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});document.addEventListener('touchend',e=>{if(e.touches.length)return;const p=e.changedTouches&&e.changedTouches[0];if(p&&Math.hypot(p.clientX-sx,p.clientY-sy)>=10)return;const n=performance.now(),el=e.target;if(n-t0<380&&!el.closest('input,textarea,select,svg')){e.preventDefault();(el.closest('button,a,label')||el).click?.()}t0=n},{passive:false})}</script>
+</body>
+</html>

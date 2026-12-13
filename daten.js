@@ -1,0 +1,88 @@
+"use strict";
+/* Daten: Elemente, Molekülionen, Ausnahmen, bekannte Stoffe */
+const FW = window.FW = {};
+
+/* Alle Elementsymbole (um „gibt es, aber nicht im Modell“ von „kein Element“ zu trennen) */
+FW.alleSymbole = new Set(("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" "));
+
+/* art: nm = Nichtmetall (arme = Bindigkeit, an = Ladung als Anion), m = Metall (kat = mögliche Ladungen), eg = Edelgas
+   farbe: Kugelfarbe (an übliche Molekülbaukästen angelehnt) */
+FW.E = {
+  H:  { name: "Wasserstoff", art: "nm", arme: 1, an: -1, anName: "Hydrid", farbe: "#f4f4f0", r: .72 },
+  B:  { name: "Bor", art: "nm", arme: 3, farbe: "#f2b28a", r: .92 },
+  C:  { name: "Kohlenstoff", art: "nm", arme: 4, farbe: "#3b4148", r: 1 },
+  N:  { name: "Stickstoff", art: "nm", arme: 3, an: -3, anName: "Nitrid", farbe: "#3d6fe0", r: .98 },
+  O:  { name: "Sauerstoff", art: "nm", arme: 2, an: -2, anName: "Oxid", farbe: "#e2403a", r: .96 },
+  F:  { name: "Fluor", art: "nm", arme: 1, an: -1, anName: "Fluorid", farbe: "#9fe07a", r: .9 },
+  Si: { name: "Silicium", art: "nm", arme: 4, farbe: "#d9b48a", r: 1.08 },
+  P:  { name: "Phosphor", art: "nm", arme: 3, an: -3, anName: "Phosphid", farbe: "#f08a2c", r: 1.06 },
+  S:  { name: "Schwefel", art: "nm", arme: 2, an: -2, anName: "Sulfid", farbe: "#f1d23a", r: 1.06 },
+  Cl: { name: "Chlor", art: "nm", arme: 1, an: -1, anName: "Chlorid", farbe: "#3cc25a", r: 1.04 },
+  Br: { name: "Brom", art: "nm", arme: 1, an: -1, anName: "Bromid", farbe: "#a8322c", r: 1.08 },
+  I:  { name: "Iod", art: "nm", arme: 1, an: -1, anName: "Iodid", farbe: "#8a4fc0", r: 1.12 },
+  He: { name: "Helium", art: "eg", farbe: "#d8f4f7", r: .8 }, Ne: { name: "Neon", art: "eg", farbe: "#d8f4f7", r: .86 },
+  Ar: { name: "Argon", art: "eg", farbe: "#d8f4f7", r: .96 }, Kr: { name: "Krypton", art: "eg", farbe: "#d8f4f7", r: 1 }, Xe: { name: "Xenon", art: "eg", farbe: "#d8f4f7", r: 1.06 },
+  Li: { name: "Lithium", art: "m", kat: [1], farbe: "#c58de6", r: .96 },
+  Na: { name: "Natrium", art: "m", kat: [1], farbe: "#9a6ae0", r: 1.04 },
+  K:  { name: "Kalium", art: "m", kat: [1], farbe: "#7a52c8", r: 1.12 },
+  Rb: { name: "Rubidium", art: "m", kat: [1], farbe: "#6a46b4", r: 1.14 }, Cs: { name: "Caesium", art: "m", kat: [1], farbe: "#5a3aa0", r: 1.16 },
+  Be: { name: "Beryllium", art: "m", kat: [2], farbe: "#b9e07a", r: .9 },
+  Mg: { name: "Magnesium", art: "m", kat: [2], farbe: "#7bd16a", r: 1 },
+  Ca: { name: "Calcium", art: "m", kat: [2], farbe: "#5fb85a", r: 1.08 },
+  Sr: { name: "Strontium", art: "m", kat: [2], farbe: "#4aa050", r: 1.1 }, Ba: { name: "Barium", art: "m", kat: [2], farbe: "#3a8a46", r: 1.12 },
+  Al: { name: "Aluminium", art: "m", kat: [3], farbe: "#b8b2c4", r: 1.02 },
+  Fe: { name: "Eisen", art: "m", kat: [2, 3], farbe: "#d0743a", r: 1.02 },
+  Cu: { name: "Kupfer", art: "m", kat: [1, 2], farbe: "#c8814a", r: 1 },
+  Zn: { name: "Zink", art: "m", kat: [2], farbe: "#8e98b4", r: 1 },
+  Ag: { name: "Silber", art: "m", kat: [1], farbe: "#c8ccd4", r: 1.04 },
+  Mn: { name: "Mangan", art: "m", kat: [2], farbe: "#9c7ab4", r: 1 },
+  Sn: { name: "Zinn", art: "m", kat: [2, 4], farbe: "#a8aab4", r: 1.06 },
+  Pb: { name: "Blei", art: "m", kat: [2, 4], farbe: "#6e7280", r: 1.1 }
+};
+
+/* Molekülionen: Zusammensetzung → Ladung */
+FW.IONEN = [
+  { f: "OH", z: { O: 1, H: 1 }, q: -1, name: "Hydroxid" },
+  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat" },
+  { f: "HCO3", z: { H: 1, C: 1, O: 3 }, q: -1, name: "Hydrogencarbonat" },
+  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat" },
+  { f: "CO3", z: { C: 1, O: 3 }, q: -2, name: "Carbonat" },
+  { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat" },
+  { f: "NH4", z: { N: 1, H: 4 }, q: 1, name: "Ammonium" }
+];
+
+/* Gibt es, sprengt aber das einfache Armmodell (Schlüssel: Formel in Hill-Schreibweise ohne Einsen, mit Ladung) */
+FW.AUSNAHMEN = {
+  "CO": "Kohlenstoffmonoxid gibt es (giftiges Gas). Im einfachen Armmodell bleiben zwei Arme am C frei; tatsächlich ist es eine Dreifachbindung mit Ladungsverschiebung.",
+  "NO": "Stickstoffmonoxid gibt es (Autoabgas). Es hat ein ungepaartes Elektron – das einfache Armmodell reicht hier nicht.",
+  "NO2": "Stickstoffdioxid gibt es (braunes Abgas). Es hat ein ungepaartes Elektron – das einfache Armmodell reicht hier nicht.",
+  "N2O": "Distickstoffmonoxid (Lachgas) gibt es. Es lässt sich nur mit Ladungen im Molekül beschreiben.",
+  "O3": "Ozon gibt es. Es lässt sich nur mit Ladungen im Molekül beschreiben.",
+  "O2S": "Schwefeldioxid gibt es. Schwefel bildet hier mehr als zwei Bindungen.",
+  "O3S": "Schwefeltrioxid gibt es. Schwefel bildet hier mehr als zwei Bindungen.",
+  "H2O4S": "Schwefelsäure gibt es. Schwefel bildet hier mehr als zwei Bindungen.",
+  "H2O3S": "Schweflige Säure gibt es. Schwefel bildet hier mehr als zwei Bindungen.",
+  "HNO3": "Salpetersäure gibt es. Stickstoff trägt hier eine Ladung im Molekül.",
+  "H3O4P": "Phosphorsäure gibt es. Phosphor bildet hier mehr als drei Bindungen.",
+  "Cl5P": "Phosphorpentachlorid gibt es. Phosphor bildet hier fünf Bindungen.",
+  "F6S": "Schwefelhexafluorid gibt es. Schwefel bildet hier sechs Bindungen.",
+  "ClO2": "Chlordioxid gibt es. Es hat ein ungepaartes Elektron.",
+  "CN-": "Das Cyanid-Ion gibt es. Ladung und Dreifachbindung passen nicht ins einfache Armmodell."
+};
+
+/* Bekannte Stoffe für Namen und Alltagsszene */
+FW.STOFFE = {
+  "H2O": ["Wasser", "wasser"], "H2O2": ["Wasserstoffperoxid", "flasche"], "CO2": ["Kohlenstoffdioxid", "sprudel"], "CO": ["Kohlenstoffmonoxid", "melder"],
+  "CH4": ["Methan (Erdgas)", "herd"], "NH3": ["Ammoniak", "reiniger"], "O2": ["Sauerstoff", "atmen"], "N2": ["Stickstoff", "luft"], "H2": ["Wasserstoff", "flasche"],
+  "Cl2": ["Chlor", "flasche"], "ClH": ["Chlorwasserstoff (Salzsäure)", "flasche"], "ClNa": ["Natriumchlorid (Kochsalz)", "salz"], "Cl2Mg": ["Magnesiumchlorid", "salz"],
+  "CCaO3": ["Calciumcarbonat (Kalk)", "kalk"], "HNaO": ["Natriumhydroxid", "flasche"], "Al2O3": ["Aluminiumoxid", "stein"], "Fe2O3": ["Eisen(III)-oxid (Rost)", "rost"],
+  "CuO": ["Kupfer(II)-oxid", "stein"], "C2H6O": ["Ethanol (Alkohol)", "flasche"], "C6H12O6": ["Glucose (Traubenzucker)", "zucker"], "C3H8": ["Propan", "herd"],
+  "C2H6": ["Ethan", "herd"], "C2H4": ["Ethen", "obst"], "C2H2": ["Ethin", "flamme"], "H3O+": ["Oxonium-Ion", "saeure"], "HO-": ["Hydroxid-Ion", "seife"],
+  "H4N+": ["Ammonium-Ion", "duenger"], "MgO": ["Magnesiumoxid", "flamme"], "CaO": ["Calciumoxid (Branntkalk)", "kalk"], "Na+": ["Natrium-Ion", "salz"], "Cl-": ["Chlorid-Ion", "salz"],
+  "He": ["Helium", "ballon"], "Ne": ["Neon", "leuchte"], "Ar": ["Argon", "luft"], "CH4O": ["Methanol", "flasche"], "CH2O": ["Methanal (Formaldehyd)", "flasche"], "CH2O2": ["Methansäure (Ameisensäure)", "flasche"],
+  "C2H4O2": ["Ethansäure (Essigsäure)", "essig"], "CH2O3": ["Kohlensäure", "sprudel"], "H2S": ["Schwefelwasserstoff", "ei"], "Cl2Ca": ["Calciumchlorid", "salz"],
+  "Na2O4S": ["Natriumsulfat", "salz"], "CaH2O2": ["Calciumhydroxid (Kalkwasser)", "kalk"], "ClH4N": ["Ammoniumchlorid (Salmiak)", "salz"], "KNO3": ["Kaliumnitrat", "duenger"], "AgCl": ["Silberchlorid", "salz"]
+};
+
+/* Beispiele im Pult */
+FW.BEISPIELE = ["H2O", "CO2", "NH3", "CH4", "O2", "NaCl", "MgCl2", "Al2O3", "Ca(OH)2", "C2H6O"];
