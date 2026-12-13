@@ -16,4 +16,4 @@ Lernende tippen eine Formel ein (H2O, MgCl2, H3O+ …) und sehen sie **1:1** als
 Statisch ohne Build: `index.html`, `style.css`, `daten.js` (Elemente, Ionen, Ausnahmen, bekannte Stoffe), `modell.js` (Lesen, Prüfen, Anordnen), `app.js` (Oberfläche, Zeichnen). Erst lokal, Veröffentlichung (öffentliches Repo, Pages) nur nach ausdrücklichem Ja des Nutzers.
 
 ## Stand
-13.12.2026: Recherche und erster Bau, lokal geprüft (1180×820, 820×1180, 390×844, Antippen, Baukasten, Ladung, Prüfkarten). Noch nicht veröffentlicht. Offen: freie Elektronenpaare in der Valenzstrich-Ansicht, Kerncurriculum Niedersachsen auf NIBIS prüfen, echtes iPad/iPhone.
+13.12.2026: Recherche und erster Bau, lokal geprüft (1180×820, 820×1180, 390×844, Antippen, Baukasten, Ladung, Prüfkarten). Online seit 13.12.2026: https://hinnerk-1.github.io/formelwerkstatt/ Offen: freie Elektronenpaare in der Valenzstrich-Ansicht, Kerncurriculum Niedersachsen auf NIBIS prüfen, echtes iPad/iPhone.
