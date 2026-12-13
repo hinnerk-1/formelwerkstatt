@@ -13,7 +13,7 @@ Lernende tippen eine Formel ein (H2O, MgCl2, H3O+ …) und sehen sie **1:1** als
 - Ausnahmen, die es gibt, die aber das einfache Armmodell sprengen (CO, NO, SO2, H2SO4 …): als „gibt es, Modell reicht nicht“ kennzeichnen, nicht rot.
 
 ## Technik
-Statisch ohne Build: `index.html`, `style.css`, `daten.js` (Elemente, Ionen, Ausnahmen, bekannte Stoffe), `modell.js` (Lesen, Prüfen, Anordnen), `app.js` (Oberfläche, Zeichnen). Erst lokal, Veröffentlichung (öffentliches Repo, Pages) nur nach ausdrücklichem Ja des Nutzers.
+Statisch ohne Build (bei jeder Änderung `?v=` in index.html hochzählen, sonst zeigen Handys bis zu 10 min die alte Fassung): `index.html`, `style.css`, `daten.js` (Elemente, Ionen, Ausnahmen, bekannte Stoffe), `modell.js` (Lesen, Prüfen, Anordnen), `app.js` (Oberfläche, Zeichnen). Erst lokal, Veröffentlichung (öffentliches Repo, Pages) nur nach ausdrücklichem Ja des Nutzers.
 
 ## Stand
 13.12.2026: Recherche und erster Bau, lokal geprüft (1180×820, 820×1180, 390×844, Antippen, Baukasten, Ladung, Prüfkarten). Online seit 13.12.2026: https://hinnerk-1.github.io/formelwerkstatt/ Offen: freie Elektronenpaare in der Valenzstrich-Ansicht, Kerncurriculum Niedersachsen auf NIBIS prüfen, echtes iPad/iPhone.
