@@ -333,7 +333,7 @@ function anzeigen() {
     else if (a.typ === "molion") { f = a.molion.f; q = a.molion.q; name = a.molion.name; n = Math.max(1, r.koeff); }
     else { const i = a.ionen[0], e = E[i.sym]; f = i.sym; q = i.q; name = e.art === "m" ? e.name : q > 0 ? "Wasserstoff" : e.anName || e.name; n = Math.max(1, r.koeff); }
     $("auswahl").innerHTML = `<span><b>${fHtml(f)}<sup>${Math.abs(q) > 1 ? Math.abs(q) : ""}${q > 0 ? "+" : "−"}</sup></b> ${name}-Ion · ${ladTxt(q)}</span>${stufe(n)}`;
-  } else if (t) { const e = E[t.sym]; $("auswahl").innerHTML = `<span><b style="color:${tinte(t.sym)}">${t.sym}</b> ${e.name} · ${atomKurzInfo(t.sym)}</span><span class="stufe"><button type="button" data-st="-1" aria-label="weniger">−</button><output>${t.n}</output><button type="button" data-st="1" aria-label="mehr">+</button></span>`; }
+  } else if (t) { const e = E[t.sym]; $("auswahl").innerHTML = `<span><b style="color:${tinte(t.sym)}">${t.sym}</b> ${e.name} · ${atomKurzInfo(t.sym)} · <a class="pse" href="https://hinnerk-1.github.io/periodensystem/#${t.sym}" target="_blank" rel="noopener">im Periodensystem ↗</a></span><span class="stufe"><button type="button" data-st="-1" aria-label="weniger">−</button><output>${t.n}</output><button type="button" data-st="1" aria-label="mehr">+</button></span>`; }
   // Modell
   const sys = $("sys"), rc = sys.getBoundingClientRect(), W = Math.max(280, Math.round(rc.width)), H = Math.max(240, Math.round(rc.height));
   sys.setAttribute("viewBox", `0 0 ${W} ${H}`);
