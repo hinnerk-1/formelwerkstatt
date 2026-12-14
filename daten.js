@@ -105,7 +105,7 @@ FW.STOFFTEXT = {
   "CaO": "Branntkalk entsteht beim Brennen von Kalkstein. Mit Wasser reagiert er heftig und wird heiß.",
   "CaH2O2": "Kalkwasser ist eine Lösung von Calciumhydroxid in Wasser. Mit Kohlenstoffdioxid wird es trüb – so weist man CO2 nach.",
   "ClH": "Chlorwasserstoff ist ein stechend riechendes Gas. Löst es sich in Wasser, entsteht Salzsäure.",
-  "CH2O3": "Kohlensäure entsteht, wenn sich Kohlenstoffdioxid in Wasser löst – sie sprudelt im Mineralwasser.",
+  "CH2O3": "Kohlensäure entsteht in kleinen Mengen, wenn sich Kohlenstoffdioxid in Wasser löst. Was im Mineralwasser sprudelt, ist das Gas CO2.",
   "H2O2": "Verdünntes Wasserstoffperoxid dient zum Bleichen und Desinfizieren.",
   "H2": "Wasserstoff ist das leichteste aller Gase.",
   "Cl2": "Chlor ist ein giftiges, gelbgrünes Gas. Man nutzt es zum Desinfizieren, etwa von Schwimmbadwasser.",

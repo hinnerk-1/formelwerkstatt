@@ -1,6 +1,6 @@
 # Übergabe-Prompt: Die Formelwerkstatt (Chemische Formeln, Klasse 7–10)
 
-Erst lesen, dann `git pull`, dann am Stand im Repo weiterarbeiten. Verbindlich: `DESIGNREGELN.md` und `MATHE-PRUEFLISTE.md` (gilt sinngemäß) im Repo hinnerk-1/nw-lernseiten. Vorbild für Aufbau und Technik: `hinnerk-1/mathewerkstatt`. Eigenes Design.
+Erst lesen, dann `git pull`, dann am Stand im Repo weiterarbeiten. Verbindlich: `DESIGNREGELN.md` im Repo hinnerk-1/nw-lernseiten. Vorbild für Aufbau und Technik: `hinnerk-1/mathewerkstatt`. Eigenes Design.
 
 ## Ziel
 Lernende tippen eine Formel ein (H2O, MgCl2, H3O+ …) und sehen sie **1:1** als Modell: Jedes Zeichen der Eingabe hat die Farbe seines Atoms, jeder Index erzeugt genauso viele Kugeln. Das Modell zeigt sofort, ob die Formel aufgeht, und **warum nicht**: freie Arme leuchten rot, bei Salzen zeigt eine Waage den Ladungsausgleich. **Nur erklären**, keine Übungen. Nichts wird als falsch markiert, nur weil es selten ist: geprüft wird nach Regeln (Bindigkeit, Ladungsausgleich), nicht nach einer Liste.
