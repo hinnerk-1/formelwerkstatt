@@ -223,8 +223,8 @@ function pruefenKern(text) {
   // Edelgase
   if (eg.length) {
     a.typ = "edelgas";
-    if (syms.length === 1 && anz[eg[0]] === 1 && !q) { a.status = "gruen"; a.satz = `${E[eg[0]].name} ist ein Edelgas: Die Atome bleiben einzeln, sie haben keine Arme.`; }
-    else { a.status = "rot"; a.satz = `Edelgase wie ${E[eg[0]].name} haben im Modell keine Arme und gehen fast keine Verbindungen ein.`; a.vorschlag = [eg[0]]; }
+    if (syms.length === 1 && anz[eg[0]] === 1 && !q) { a.status = "gruen"; a.satz = `${E[eg[0]].name} ist ein Edelgas (Hauptgruppe VIII, volle Außenschale): keine ungepaarten Elektronen – die Atome bleiben einzeln.`; }
+    else { a.status = "rot"; a.satz = `Edelgase wie ${E[eg[0]].name} haben eine volle Außenschale und keine ungepaarten Elektronen – sie gehen kaum Verbindungen ein.`; a.vorschlag = [eg[0]]; }
     a.atome = [{ sym: eg[0], v: 0, tok: r.toks.find(t => t.sym === eg[0]).id, q: 0 }];
     a.geruest = { bind: [], frei: [0], ring: false, bb: [], nb: [[]], summeFrei: 0 };
     return a;
@@ -246,9 +246,9 @@ function pruefenKern(text) {
     const s = syms[0], e = E[s], ok = e.an === q || (s === "H" && q === 1), k = Math.abs(q);
     a.typ = "ion"; a.status = ok ? "gruen" : "rot"; a.ionen = [{ sym: s, q, tok: r.toks[0].id }];
     if (ok && q > 0) a.satz = "Ein Wasserstoff-Atom gibt sein einziges Elektron ab. Übrig bleibt der Kern: das Wasserstoff-Ion H⁺, ein einzelnes Proton. In Wasser bleibt es nicht allein, sondern hängt sich an ein Wassermolekül – so entsteht H₃O⁺.";
-    else if (ok) a.satz = `Ein ${e.name}-Atom nimmt ${k} Elektron${k > 1 ? "en" : ""} auf und wird zum ${e.anName}-Ion ${s}${FW.hoch(q)}. Damit hat es keine freien Arme mehr. Solche Ionen kommen in Salzen vor, immer zusammen mit positiven Ionen.`;
-    else if (e.an) { a.satz = `${e.name} bildet ${s}${FW.hoch(e.an)}-Ionen (${e.anName})${s === "H" ? " oder H⁺-Ionen" : ""}, nicht ${s}${FW.hoch(q)}. Ein Nichtmetall-Atom nimmt so viele Elektronen auf, wie es Arme hat.`; a.vorschlag = [s + (Math.abs(e.an) > 1 ? Math.abs(e.an) : "") + "-"]; }
-    else a.satz = `${e.name} bildet keine einfachen Ionen, sondern verbindet sich über seine ${e.arme} Arme mit anderen Atomen.`;
+    else if (ok) a.satz = `Ein ${e.name}-Atom nimmt ${k} Elektron${k > 1 ? "en" : ""} auf und wird zum ${e.anName}-Ion ${s}${FW.hoch(q)}. Damit sind alle ungepaarten Elektronen gepaart (volle Außenschale). Solche Ionen kommen in Salzen vor, immer zusammen mit positiven Ionen.`;
+    else if (e.an) { a.satz = `${e.name} bildet ${s}${FW.hoch(e.an)}-Ionen (${e.anName})${s === "H" ? " oder H⁺-Ionen" : ""}, nicht ${s}${FW.hoch(q)}. Ein Nichtmetall-Atom nimmt so viele Elektronen auf, wie es ungepaarte Elektronen hat.`; a.vorschlag = [s + (Math.abs(e.an) > 1 ? Math.abs(e.an) : "") + "-"]; }
+    else a.satz = `${e.name} bildet keine einfachen Ionen, sondern geht über seine ${e.arme} ungepaarten Elektronen Elektronenpaarbindungen ein.`;
     return a;
   }
   // Molekülion allein (Sulfat, Nitrat …)
@@ -298,26 +298,29 @@ function molekuel(a, r, ausnahme) {
   const g = atome.length === 1 ? { bind: [], frei: [atome[0].v], ring: false, bb: atome[0].v >= 2 ? [0] : [], nb: [[]], summeFrei: atome[0].v, teile: 1, wert: atome[0].v } : geruest(atome, FW.hill(r.anz, r.ladung));
   a.geruest = g;
   const sum = atome.reduce((s, x) => s + x.v, 0), anzB = g.bind.reduce((s, b) => s + b.o, 0);
-  a.arme = sum; a.gebunden = 2 * anzB; a.freiSumme = g.summeFrei;
+  a.arme = sum; a.gebunden = 2 * anzB; a.bindungen = anzB; a.freiSumme = g.summeFrei;
   if (ausnahme) return a;
   if (g.summeFrei === 0 && g.teile > 1) {
     a.status = "rot";
-    a.satz = `Alle Arme sind verbunden, aber die Atome zerfallen in ${g.teile} getrennte Teilchen. Eine Formel beschreibt ein Teilchen, in dem alles zusammenhängt.`;
+    a.satz = `Alle ungepaarten Elektronen sind verbunden, aber die Atome zerfallen in ${g.teile} getrennte Teilchen. Eine Formel beschreibt ein Teilchen, in dem alles zusammenhängt.`;
   } else if (g.summeFrei === 0) {
     a.status = "gruen";
     const dz = g.bind.filter(b => b.o === 2).length, tz = g.bind.filter(b => b.o === 3).length;
-    a.satz = `Alle ${sum} Arme sind verbunden: ${anzB} Bindung${anzB === 1 ? "" : "en"}${dz ? `, davon ${dz} Doppel` : ""}${tz ? `${dz ? " und" : ", davon"} ${tz} Dreifach` : ""}${dz || tz ? "bindung" + ((dz + tz) > 1 ? "en" : "") : ""}.` + (r.ladung ? ` Die Ladung ${Math.abs(r.ladung) > 1 ? Math.abs(r.ladung) : ""}${r.ladung > 0 ? "+" : "−"} ändert die Armzahl ${Math.abs(r.ladung) > 1 ? `von ${Math.abs(r.ladung)} Atomen` : "eines Atoms"} (violett markiert).` : "");
+    const mehrf = (dz || tz) ? ` (${dz ? `${dz} Doppel` : ""}${tz ? `${dz ? " und " : ""}${tz} Dreifach` : ""}bindung${(dz + tz) > 1 ? "en" : ""})` : "";
+    a.satz = `Alle ungepaarten Elektronen sind gepaart: ${anzB} Elektronenpaarbindung${anzB === 1 ? "" : "en"}${mehrf}.` + (r.ladung ? ` Die Ladung ${Math.abs(r.ladung) > 1 ? Math.abs(r.ladung) : ""}${r.ladung > 0 ? "+" : "−"} verändert die Zahl der ungepaarten Elektronen ${Math.abs(r.ladung) > 1 ? `an ${Math.abs(r.ladung)} Atomen` : "an einem Atom"} (violett markiert).` : "");
     if (r.koeff > 1) a.satz = `${r.koeff} einzelne ${r.ladung ? "Ionen" : "Moleküle"}. ` + a.satz;
     return a;
   }
   else {
   a.status = "rot";
-  const maxA = atome.reduce((m, x) => x.v > m.v ? x : m, atome[0]), rest = sum - maxA.v;
-  if (atome.length === 1) a.satz = `Ein einzelnes ${E[maxA.sym].name}-Atom hat ${maxA.v} ${maxA.v > 1 ? "freie Arme" : "freien Arm"}. Allein ist es nicht stabil.`;
-  else if (sum % 2) a.satz = `Zusammen haben die Atome ${sum} Arme – eine ungerade Zahl. Jede Bindung braucht zwei Arme, also bleibt immer einer frei.`;
-  else if (maxA.v > rest) a.satz = `${E[maxA.sym].name} hat ${maxA.v} Arme, alle anderen Atome zusammen nur ${rest}.`;
-  else if (sum / 2 < atome.length - 1) a.satz = `Die Arme reichen nicht, um alle ${atome.length} Atome zu verbinden.`;
-  else { a.status = "grau"; a.satz = "Die Arme könnten reichen, aber das Modell findet keine Anordnung. Frag hier deine Lehrkraft."; }
+  const maxA = atome.reduce((m, x) => x.v > m.v ? x : m, atome[0]), rest = sum - maxA.v, em = E[maxA.sym];
+  if (atome.length === 1) {
+    const fp = em.ae ? Math.floor((em.ae - maxA.v) / 2) : 0;
+    a.satz = `Ein einzelnes ${em.name}-Atom (${em.hg ? `Hauptgruppe ${em.hg}, ${em.ae} Außenelektronen` : ""}) hat ${fp ? `${fp} freie${fp === 1 ? "s" : ""} Elektronenpaar${fp === 1 ? "" : "e"} und ` : ""}${maxA.v} ungepaarte${maxA.v === 1 ? "s" : ""} Elektron${maxA.v === 1 ? "" : "en"}. Allein ist es nicht stabil.`;
+  } else if (sum % 2) a.satz = `Zusammen bringen die Atome ${sum} ungepaarte Elektronen mit – eine ungerade Zahl. Jede Elektronenpaarbindung braucht zwei Elektronen, also bleibt ${g.summeFrei === 1 ? "1 Elektron" : `${g.summeFrei} Elektronen`} ungepaart.`;
+  else if (maxA.v > rest) a.satz = `${em.name} bringt ${maxA.v} ungepaarte Elektronen mit, alle anderen Atome zusammen nur ${rest} – es bleiben ${g.summeFrei} ungepaart.`;
+  else if (sum / 2 < atome.length - 1) a.satz = `Die ungepaarten Elektronen reichen nicht, um alle ${atome.length} Atome zu einem Molekül zu verbinden.`;
+  else { a.status = "grau"; a.satz = "Die ungepaarten Elektronen könnten reichen, aber das Modell findet keine Anordnung. Frag hier deine Lehrkraft."; }
   }
   // Vorschläge: eine Anzahl ändern oder Ladung
   const anz = r.anz, vs = [];

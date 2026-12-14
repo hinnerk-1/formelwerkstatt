@@ -5,57 +5,58 @@ const FW = window.FW = {};
 /* Alle Elementsymbole (um „gibt es, aber nicht im Modell“ von „kein Element“ zu trennen) */
 FW.alleSymbole = new Set(("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" "));
 
-/* art: nm = Nichtmetall (arme = Bindigkeit, an = Ladung als Anion), m = Metall (kat = mögliche Ladungen), eg = Edelgas
+/* art: nm = Nichtmetall (arme = Bindigkeit/ungepaarte e⁻, ae = Außenelektronen, hg = Hauptgruppe, an = Ladung als Anion),
+   m = Metall (kat = mögliche Ladungen, hg/ae bei Hauptgruppen), eg = Edelgas
    farbe: Kugelfarbe (an übliche Molekülbaukästen angelehnt) */
 FW.E = {
-  H:  { name: "Wasserstoff", art: "nm", arme: 1, an: -1, anName: "Hydrid", farbe: "#f4f4f0", r: .72 },
-  B:  { name: "Bor", art: "nm", arme: 3, farbe: "#f2b28a", r: .92 },
-  C:  { name: "Kohlenstoff", art: "nm", arme: 4, farbe: "#3b4148", r: 1 },
-  N:  { name: "Stickstoff", art: "nm", arme: 3, an: -3, anName: "Nitrid", farbe: "#3d6fe0", r: .98 },
-  O:  { name: "Sauerstoff", art: "nm", arme: 2, an: -2, anName: "Oxid", farbe: "#e2403a", r: .96 },
-  F:  { name: "Fluor", art: "nm", arme: 1, an: -1, anName: "Fluorid", farbe: "#9fe07a", r: .9 },
-  Si: { name: "Silicium", art: "nm", arme: 4, farbe: "#d9b48a", r: 1.08 },
-  P:  { name: "Phosphor", art: "nm", arme: 3, an: -3, anName: "Phosphid", farbe: "#f08a2c", r: 1.06 },
-  S:  { name: "Schwefel", art: "nm", arme: 2, an: -2, anName: "Sulfid", farbe: "#f1d23a", r: 1.06 },
-  Cl: { name: "Chlor", art: "nm", arme: 1, an: -1, anName: "Chlorid", farbe: "#3cc25a", r: 1.04 },
-  Br: { name: "Brom", art: "nm", arme: 1, an: -1, anName: "Bromid", farbe: "#a8322c", r: 1.08 },
-  I:  { name: "Iod", art: "nm", arme: 1, an: -1, anName: "Iodid", farbe: "#8a4fc0", r: 1.12 },
-  He: { name: "Helium", art: "eg", farbe: "#d8f4f7", r: .8 }, Ne: { name: "Neon", art: "eg", farbe: "#d8f4f7", r: .86 },
-  Ar: { name: "Argon", art: "eg", farbe: "#d8f4f7", r: .96 }, Kr: { name: "Krypton", art: "eg", farbe: "#d8f4f7", r: 1 }, Xe: { name: "Xenon", art: "eg", farbe: "#d8f4f7", r: 1.06 },
-  Li: { name: "Lithium", art: "m", kat: [1], farbe: "#c58de6", r: .96 },
-  Na: { name: "Natrium", art: "m", kat: [1], farbe: "#9a6ae0", r: 1.04 },
-  K:  { name: "Kalium", art: "m", kat: [1], farbe: "#7a52c8", r: 1.12 },
-  Rb: { name: "Rubidium", art: "m", kat: [1], farbe: "#6a46b4", r: 1.14 }, Cs: { name: "Caesium", art: "m", kat: [1], farbe: "#5a3aa0", r: 1.16 },
-  Be: { name: "Beryllium", art: "m", kat: [2], farbe: "#b9e07a", r: .9 },
-  Mg: { name: "Magnesium", art: "m", kat: [2], farbe: "#7bd16a", r: 1 },
-  Ca: { name: "Calcium", art: "m", kat: [2], farbe: "#5fb85a", r: 1.08 },
-  Sr: { name: "Strontium", art: "m", kat: [2], farbe: "#4aa050", r: 1.1 }, Ba: { name: "Barium", art: "m", kat: [2], farbe: "#3a8a46", r: 1.12 },
-  Al: { name: "Aluminium", art: "m", kat: [3], farbe: "#b8b2c4", r: 1.02 },
+  H:  { name: "Wasserstoff", art: "nm", hg: "I", ae: 1, arme: 1, an: -1, anName: "Hydrid", farbe: "#f4f4f0", r: .72 },
+  B:  { name: "Bor", art: "nm", hg: "III", ae: 3, arme: 3, farbe: "#f2b28a", r: .92 },
+  C:  { name: "Kohlenstoff", art: "nm", hg: "IV", ae: 4, arme: 4, farbe: "#3b4148", r: 1 },
+  N:  { name: "Stickstoff", art: "nm", hg: "V", ae: 5, arme: 3, an: -3, anName: "Nitrid", farbe: "#3d6fe0", r: .98 },
+  O:  { name: "Sauerstoff", art: "nm", hg: "VI", ae: 6, arme: 2, an: -2, anName: "Oxid", farbe: "#e2403a", r: .96 },
+  F:  { name: "Fluor", art: "nm", hg: "VII", ae: 7, arme: 1, an: -1, anName: "Fluorid", farbe: "#9fe07a", r: .9 },
+  Si: { name: "Silicium", art: "nm", hg: "IV", ae: 4, arme: 4, farbe: "#d9b48a", r: 1.08 },
+  P:  { name: "Phosphor", art: "nm", hg: "V", ae: 5, arme: 3, an: -3, anName: "Phosphid", farbe: "#f08a2c", r: 1.06 },
+  S:  { name: "Schwefel", art: "nm", hg: "VI", ae: 6, arme: 2, an: -2, anName: "Sulfid", farbe: "#f1d23a", r: 1.06 },
+  Cl: { name: "Chlor", art: "nm", hg: "VII", ae: 7, arme: 1, an: -1, anName: "Chlorid", farbe: "#3cc25a", r: 1.04 },
+  Br: { name: "Brom", art: "nm", hg: "VII", ae: 7, arme: 1, an: -1, anName: "Bromid", farbe: "#a8322c", r: 1.08 },
+  I:  { name: "Iod", art: "nm", hg: "VII", ae: 7, arme: 1, an: -1, anName: "Iodid", farbe: "#8a4fc0", r: 1.12 },
+  He: { name: "Helium", art: "eg", hg: "VIII", ae: 2, farbe: "#d8f4f7", r: .8 }, Ne: { name: "Neon", art: "eg", hg: "VIII", ae: 8, farbe: "#d8f4f7", r: .86 },
+  Ar: { name: "Argon", art: "eg", hg: "VIII", ae: 8, farbe: "#d8f4f7", r: .96 }, Kr: { name: "Krypton", art: "eg", hg: "VIII", ae: 8, farbe: "#d8f4f7", r: 1 }, Xe: { name: "Xenon", art: "eg", hg: "VIII", ae: 8, farbe: "#d8f4f7", r: 1.06 },
+  Li: { name: "Lithium", art: "m", hg: "I", ae: 1, kat: [1], farbe: "#c58de6", r: .96 },
+  Na: { name: "Natrium", art: "m", hg: "I", ae: 1, kat: [1], farbe: "#9a6ae0", r: 1.04 },
+  K:  { name: "Kalium", art: "m", hg: "I", ae: 1, kat: [1], farbe: "#7a52c8", r: 1.12 },
+  Rb: { name: "Rubidium", art: "m", hg: "I", ae: 1, kat: [1], farbe: "#6a46b4", r: 1.14 }, Cs: { name: "Caesium", art: "m", hg: "I", ae: 1, kat: [1], farbe: "#5a3aa0", r: 1.16 },
+  Be: { name: "Beryllium", art: "m", hg: "II", ae: 2, kat: [2], farbe: "#b9e07a", r: .9 },
+  Mg: { name: "Magnesium", art: "m", hg: "II", ae: 2, kat: [2], farbe: "#7bd16a", r: 1 },
+  Ca: { name: "Calcium", art: "m", hg: "II", ae: 2, kat: [2], farbe: "#5fb85a", r: 1.08 },
+  Sr: { name: "Strontium", art: "m", hg: "II", ae: 2, kat: [2], farbe: "#4aa050", r: 1.1 }, Ba: { name: "Barium", art: "m", hg: "II", ae: 2, kat: [2], farbe: "#3a8a46", r: 1.12 },
+  Al: { name: "Aluminium", art: "m", hg: "III", ae: 3, kat: [3], farbe: "#b8b2c4", r: 1.02 },
   Fe: { name: "Eisen", art: "m", kat: [2, 3], farbe: "#d0743a", r: 1.02 },
   Cu: { name: "Kupfer", art: "m", kat: [1, 2], farbe: "#c8814a", r: 1 },
   Zn: { name: "Zink", art: "m", kat: [2], farbe: "#8e98b4", r: 1 },
   Ag: { name: "Silber", art: "m", kat: [1], farbe: "#c8ccd4", r: 1.04 },
   Mn: { name: "Mangan", art: "m", kat: [2], farbe: "#9c7ab4", r: 1 },
-  Sn: { name: "Zinn", art: "m", kat: [2, 4], farbe: "#a8aab4", r: 1.06 },
-  Pb: { name: "Blei", art: "m", kat: [2, 4], farbe: "#6e7280", r: 1.1 }
+  Sn: { name: "Zinn", art: "m", hg: "IV", ae: 4, kat: [2, 4], farbe: "#a8aab4", r: 1.06 },
+  Pb: { name: "Blei", art: "m", hg: "IV", ae: 4, kat: [2, 4], farbe: "#6e7280", r: 1.1 }
 };
 
 /* Molekülionen: Zusammensetzung → Ladung */
 FW.IONEN = [
   { f: "OH", z: { O: 1, H: 1 }, q: -1, name: "Hydroxid" },
-  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat", innen: "Im Inneren trägt das N-Atom selbst eine positive und zwei O-Atome je eine negative Ladung – so weit reicht das einfache Armmodell nicht." },
+  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat", innen: "Im Inneren trägt das N-Atom selbst eine positive und zwei O-Atome je eine negative Ladung – so weit reicht das einfache Bindungsmodell nicht." },
   { f: "HCO3", z: { H: 1, C: 1, O: 3 }, q: -1, name: "Hydrogencarbonat" },
-  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat", innen: "Im Inneren bildet das S-Atom mehr als zwei Bindungen – mehr, als das einfache Armmodell zeigt." },
+  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat", innen: "Im Inneren bildet das S-Atom mehr als zwei Bindungen – mehr, als das einfache Bindungsmodell zeigt." },
   { f: "CO3", z: { C: 1, O: 3 }, q: -2, name: "Carbonat" },
-  { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat", innen: "Im Inneren bildet das P-Atom mehr als drei Bindungen – mehr, als das einfache Armmodell zeigt." },
+  { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat", innen: "Im Inneren bildet das P-Atom mehr als drei Bindungen – mehr, als das einfache Bindungsmodell zeigt." },
   { f: "NH4", z: { N: 1, H: 4 }, q: 1, name: "Ammonium" }
 ];
 
-/* Gibt es, sprengt aber das einfache Armmodell (Schlüssel: Formel in Hill-Schreibweise ohne Einsen, mit Ladung) */
+/* Gibt es, sprengt aber das einfache Bindungsmodell (Schlüssel: Formel in Hill-Schreibweise ohne Einsen, mit Ladung) */
 FW.AUSNAHMEN = {
-  "CO": "Kohlenstoffmonoxid gibt es (giftiges Gas). Im einfachen Armmodell bleiben zwei Arme am C frei; tatsächlich ist es eine Dreifachbindung mit Ladungsverschiebung.",
-  "NO": "Stickstoffmonoxid gibt es (Autoabgas). Es hat ein ungepaartes Elektron – das einfache Armmodell reicht hier nicht.",
-  "NO2": "Stickstoffdioxid gibt es (braunes Abgas). Es hat ein ungepaartes Elektron – das einfache Armmodell reicht hier nicht.",
+  "CO": "Kohlenstoffmonoxid gibt es (giftiges Gas). Im einfachen Modell blieben am C zwei ungepaarte Elektronen übrig; tatsächlich ist es eine Dreifachbindung mit Ladungsverschiebung.",
+  "NO": "Stickstoffmonoxid gibt es (Autoabgas). Es hat ein ungepaartes Elektron – das einfache Bindungsmodell reicht hier nicht.",
+  "NO2": "Stickstoffdioxid gibt es (braunes Abgas). Es hat ein ungepaartes Elektron – das einfache Bindungsmodell reicht hier nicht.",
   "N2O": "Distickstoffmonoxid (Lachgas) gibt es. Es lässt sich nur mit Ladungen im Molekül beschreiben.",
   "O3": "Ozon gibt es. Es lässt sich nur mit Ladungen im Molekül beschreiben.",
   "O2S": "Schwefeldioxid gibt es. Schwefel bildet hier mehr als zwei Bindungen.",
@@ -67,7 +68,7 @@ FW.AUSNAHMEN = {
   "Cl5P": "Phosphorpentachlorid gibt es. Phosphor bildet hier fünf Bindungen.",
   "F6S": "Schwefelhexafluorid gibt es. Schwefel bildet hier sechs Bindungen.",
   "ClO2": "Chlordioxid gibt es. Es hat ein ungepaartes Elektron.",
-  "CN-": "Das Cyanid-Ion gibt es. Ladung und Dreifachbindung passen nicht ins einfache Armmodell."
+  "CN-": "Das Cyanid-Ion gibt es. Ladung und Dreifachbindung passen nicht ins einfache Bindungsmodell."
 };
 
 /* Gerüste bekannter Stoffe, die die einfache Suche nicht trifft (Schlüssel wie FW.STOFFE; schwere Atome nach Reihenfolge, H füllt den Rest) */

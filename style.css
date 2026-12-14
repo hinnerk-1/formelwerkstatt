@@ -78,11 +78,22 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
 .werte dt { font-size: 12px; color: var(--leise); line-height: 1.25; }
 .werte dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; line-height: 1.25; }
 .werte .f { font-family: var(--mono); font-weight: 600; }
+.werte .rot-zahl { color: var(--rot); }
 
-.erklaer { padding: 12px 24px 16px; min-height: 72px; background: #17262b; color: #eef2ef; font-size: 15px; line-height: 1.45; }
+.erklaer { padding: 12px 24px 14px; min-height: 72px; max-height: 58%; overflow-y: auto; background: #17262b; color: #eef2ef; font-size: 15px; line-height: 1.42; }
 .erklaer p { margin: 0; }
 .erklaer b { color: #ffd27a; }
 .erklaer .warnung { margin-top: 6px; color: #ffc98a; font-size: 14px; }
+.herleitung { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 6px; }
+.herleitung summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: #9de1e6; list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; }
+.herleitung summary::-webkit-details-marker { display: none; }
+.herleitung summary::before { content: "▸"; font-size: 12px; transition: transform .15s; }
+.herleitung[open] summary::before { transform: rotate(90deg); }
+.herleitung-body { margin-top: 6px; display: grid; gap: 6px; font-size: 13px; color: #dbe6e4; }
+.herleitung-atome { display: flex; flex-wrap: wrap; gap: 6px; }
+.hl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 5px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); font-size: 12.5px; line-height: 1.25; }
+.hl-chip svg { flex: none; display: block; }
+.hl-schritt { margin: 0; font-size: 12.5px; line-height: 1.38; color: #c7d6d5; }
 .vorschlaege { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .vorschlaege button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff; font: 600 17px var(--mono); cursor: pointer; }
 .vorschlaege button:hover { background: rgba(255, 255, 255, .22); }
@@ -156,7 +167,7 @@ h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.05 "Space Grotesk", sans-se
   .auswahl { margin: 6px 10px 0; }
   .flaeche { flex: none; height: 190px; }
   .tipp, .werte { display: none; }
-  .erklaer { padding: 8px 12px 10px; min-height: 0; font-size: 13.5px; line-height: 1.4; }
+  .erklaer { padding: 8px 12px 10px; min-height: 0; max-height: none; overflow: visible; font-size: 13.5px; line-height: 1.4; }
   .erklaer .warnung { font-size: 13px; margin-top: 4px; }
   .vorschlaege { margin-top: 6px; }
   .vorschlaege button { min-height: 36px; }

@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id);
 const E = FW.E, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const z = { text: "H2O", ansicht: "kugel", tok: null, ion: null };
+const z = { text: "H2O", ansicht: "kugel", tok: null, ion: null, herleitung: false };
 const ROT = "#d23c32", VIOLETT = "#7a4fc4", GRUEN = "#1f8f5a", TINTE = "#17262b", LEISE = "#5b676b", STAB = "#9aa4aa";
 
 /* ---------- Hilfen ---------- */
@@ -74,10 +74,9 @@ function anordnen(a) {
   return { pos, arme, nb };
 }
 
-/* Freie Elektronenpaare (Valenzstrichformel): Außenelektronen − Ladung − Arme, halbiert; in die größten Lücken */
-const AUSSEN = { H: 1, B: 3, C: 4, Si: 4, N: 5, P: 5, O: 6, S: 6, F: 7, Cl: 7, Br: 7, I: 7 };
+/* Freie Elektronenpaare: Außenelektronen − Ladung − Bindigkeit, halbiert; in die größten Lücken */
 function paare(a, L0, k) {
-  const x = a.atome[k], ze = (AUSSEN[x.sym] || 0) - x.q - x.v;
+  const x = a.atome[k], ze = ((E[x.sym] && E[x.sym].ae) || 0) - x.q - x.v;
   if (ze <= 0 || ze % 2) return [];
   const p = L0.pos[k], belegt = [...L0.nb[k].map(o => Math.atan2(L0.pos[o][1] - p[1], L0.pos[o][0] - p[0]) * 180 / Math.PI), ...L0.arme.filter(f => f.k === k).map(f => f.w)];
   if (x.q) belegt.push(38);   // Ladungszeichen oben rechts
@@ -87,6 +86,15 @@ function paare(a, L0, k) {
   const luecken = b.map((w, j) => ({ von: w, breit: (j + 1 < b.length ? b[j + 1] : b[0] + 360) - w, n: 0 }));
   for (let j = 0; j < zahl; j++) luecken.reduce((m, l) => l.breit / (l.n + 2) > m.breit / (m.n + 2) ? l : m).n++;
   return luecken.flatMap(l => Array.from({ length: l.n }, (_, j) => l.von + l.breit * (j + 1) / (l.n + 1)));
+}
+
+/* Freies Elektronenpaar als dezente Paarkapsel auf der Kugeloberfläche */
+function kugelPaar(x, y, r, wg, D) {
+  const w = wg * Math.PI / 180, dist = r + Math.max(8, D * .11), cx = x + Math.cos(w) * dist, cy = y - Math.sin(w) * dist;
+  const rot = 90 - wg, pw = Math.max(15, D * .21), ph = Math.max(7.5, D * .095), dp = pw * .23, dr = Math.max(2.1, D * .025);
+  return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(1)})">` +
+    `<rect x="${(-pw / 2).toFixed(1)}" y="${(-ph / 2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph / 2).toFixed(1)}" fill="rgba(23,38,43,.09)" stroke="rgba(23,38,43,.28)" stroke-width="1"/>` +
+    C(-dp, 0, dr, "#2d3f46") + C(dp, 0, dr, "#2d3f46") + "</g>";
 }
 
 /* ---------- Zeichnen ---------- */
@@ -107,10 +115,18 @@ function zeichneMolekuel(a, W, H) {
       const off = b.o === 1 ? [0] : b.o === 2 ? [-1, 1] : [-1.6, 0, 1.6], d = strich ? D * .06 : D * .075;
       for (const o of off) s += L(x1 + ux * ra + nx * d * o, y1 + uy * ra + ny * d * o, x2 - ux * rb + nx * d * o, y2 - uy * rb + ny * d * o, strich ? TINTE : STAB, strich ? Math.max(2, D * .035) : D * .085);
     }
-    // freie Arme
+    // ungepaarte Elektronen (offene Bindungsstellen)
     for (const f of L0.arme) {
-      const p = L0.pos[f.k], w = f.w * Math.PI / 180, r0 = strich ? D * .26 : 0, l = D * .58, x = X(p), y = Y(p), farbe = ausn ? VIOLETT : ROT;
-      s += `<g class="frei"${dimm(f.k)}>` + L(x + Math.cos(w) * r0, y - Math.sin(w) * r0, x + Math.cos(w) * l, y - Math.sin(w) * l, farbe, strich ? Math.max(2.5, D * .04) : D * .085, ausn ? `stroke-dasharray="${D * .08} ${D * .07}"` : "") + C(x + Math.cos(w) * l, y - Math.sin(w) * l, D * .085, "#fff", `stroke="${farbe}" stroke-width="${Math.max(2, D * .035)}"`) + "</g>";
+      const p = L0.pos[f.k], eF = E[at[f.k].sym], rK = D * .27 * eF.r, w = f.w * Math.PI / 180, x = X(p), y = Y(p), farbe = ausn ? VIOLETT : ROT;
+      if (strich) {
+        // Valenzstrichformel: kein Strich mit Stecker-Kreis, sondern einzelner Elektronpunkt am Symbol
+        const dist = D * .34;
+        s += `<g class="frei"${dimm(f.k)}>` + C(x + Math.cos(w) * dist, y - Math.sin(w) * dist, Math.max(3.2, D * .042), farbe) + "</g>";
+      } else {
+        // Kugelmodell: deutlicher roter offener Punkt am Kugelrand (ungepaartes Elektron)
+        const r1 = rK + D * .02, l = rK + Math.max(14, D * .2);
+        s += `<g class="frei"${dimm(f.k)}>` + L(x + Math.cos(w) * r1, y - Math.sin(w) * r1, x + Math.cos(w) * l, y - Math.sin(w) * l, farbe, Math.max(2.5, D * .045), ausn ? `stroke-dasharray="${D * .06} ${D * .06}"` : "") + C(x + Math.cos(w) * l, y - Math.sin(w) * l, Math.max(4.5, D * .06), farbe, 'stroke="#fff" stroke-width="2"') + "</g>";
+      }
     }
     // Atome
     const reihe = at.map((_, k) => k).sort((p, q) => L0.pos[q][1] - L0.pos[p][1]);
@@ -120,15 +136,17 @@ function zeichneMolekuel(a, W, H) {
       if (strich) {
         s += C(x, y, D * .3, "rgba(0,0,0,0)") + T(x, y + D * .15, at[k].sym, { s: D * .42, f: tinte(at[k].sym), w: 700, k: "mono" });
         if (!ausn) for (const wg of paare(a, L0, k)) { const w = wg * Math.PI / 180, cx = x + Math.cos(w) * D * .34, cy = y - Math.sin(w) * D * .34, tx = Math.sin(w) * D * .11, ty = Math.cos(w) * D * .11; s += L(cx - tx, cy - ty, cx + tx, cy + ty, TINTE, Math.max(2, D * .035)); }
+      } else {
+        s += C(x, y, r, `url(#${gid(e.farbe)})`, `filter="url(#sch)" stroke="rgba(23,38,43,.25)" stroke-width="1"`) + T(x, y + r * .32, at[k].sym, { s: r * .88, f: hell(e.farbe) > .55 ? TINTE : "#fff", w: 700, k: "sg" });
+        if (!ausn) for (const wg of paare(a, L0, k)) s += kugelPaar(x, y, r, wg, D);
       }
-      else s += C(x, y, r, `url(#${gid(e.farbe)})`, `filter="url(#sch)" stroke="rgba(23,38,43,.25)" stroke-width="1"`) + T(x, y + r * .32, at[k].sym, { s: r * .88, f: hell(e.farbe) > .55 ? TINTE : "#fff", w: 700, k: "sg" });
       if (at[k].q) { const bx = x + (strich ? D * .28 : r * .78), by = y - (strich ? D * .22 : r * .78); s += C(bx, by, D * .1, VIOLETT) + T(bx, by + D * .055, at[k].q > 0 ? "+" : "−", { s: D * .16, f: "#fff", w: 700 }); }
       s += "</g>";
     }
   }
   if (a.r.koeff > 4) s += T(W - 24, H - 16, `… insgesamt ${a.r.koeff} Moleküle`, { s: 14, f: LEISE, a: "end" });
   if (a.r.koeff > 1) s += T(W / 2, H - 14, `${a.r.koeff} getrennte ${a.r.ladung ? "Ionen" : "Moleküle"} – die große Zahl davor zählt Teilchen`, { s: 14, f: "#0e6b73" });
-  if (strich && ausn) s += T(W / 2, H - (a.r.koeff > 1 ? 34 : 14), "Ohne freie Elektronenpaare: Das einfache Armmodell reicht hier nicht.", { s: 13, f: VIOLETT, w: 500 });
+  if (ausn) s += T(W / 2, H - (a.r.koeff > 1 ? 34 : 14), "Ohne freie Elektronenpaare: Das einfache Bindungsmodell reicht hier nicht.", { s: 13, f: VIOLETT, w: 500 });
   return s;
 }
 
@@ -177,7 +195,7 @@ function zeichneSonst(a, W, H) {
   const kn = Math.min(Math.max(1, a.r.koeff), 4), kx = (j, d) => cx + (j - (kn - 1) / 2) * d;
   if (a.typ === "ion") { const i = a.ionen[0], e = E[i.sym], ri = Math.min(70, (W - 32) / kn / 2.5), name = e.art === "m" ? e.name : i.q > 0 ? "Wasserstoff" : e.anName || e.name; let s = verlauf([e.farbe]); for (let j = 0; j < kn; j++) s += ionKugel(kx(j, ri * 2.5), cy - 20, ri, i.sym, i.q, i.tok); return s + T(cx, cy + 90, `${name}-Ion: Elektron${Math.abs(i.q) > 1 ? "en" : ""} ${i.q > 0 ? "abgegeben" : "aufgenommen"}`, { s: 15, f: LEISE, w: 500 }) + (a.r.koeff > 4 ? T(W - 16, cy + 60, `× ${a.r.koeff}`, { s: 16, a: "end" }) : ""); }
   if (a.typ === "molion") { const gw = Math.min(220, (W - 32) / kn - 14); let s = verlauf(["#6bb6c8"]); for (let j = 0; j < kn; j++) s += ionGruppe(kx(j, gw + 14), cy - 10, gw, gw / 2, a.molion.f, a.molion.q, a.molion.toks[0]); return s + T(cx, cy + 90, "Molekülion: Die Atome bleiben als Gruppe zusammen", { s: 15, f: LEISE, w: 500 }) + (a.r.koeff > 4 ? T(W - 16, cy + 60, `× ${a.r.koeff}`, { s: 16, a: "end" }) : ""); }
-  if (a.typ === "edelgas" && a.atome) { const e = E[a.atome[0].sym], n = Math.min(a.r.anz[a.atome[0].sym] * Math.max(1, a.r.koeff), 5), k = Math.min(1, (W - 16) / (120 * (n - 1) + 84)); let s = verlauf([e.farbe]) + `<g transform="translate(${cx} ${cy}) scale(${k.toFixed(3)}) translate(${-cx} ${-cy})">`; for (let i = 0; i < n; i++) s += `<g data-tok="${a.atome[0].tok}">` + C(cx + (i - (n - 1) / 2) * 120, cy, 40, `url(#${gid(e.farbe)})`, 'filter="url(#sch)" stroke="rgba(23,38,43,.25)"') + T(cx + (i - (n - 1) / 2) * 120, cy + 12, a.atome[0].sym, { s: 32, w: 700, k: "sg" }) + "</g>"; return s + "</g>" + T(cx, cy + 90, "keine Arme: Jedes Atom bleibt für sich", { s: 15, f: LEISE, w: 500 }); }
+  if (a.typ === "edelgas" && a.atome) { const sym = a.atome[0].sym, e = E[sym], n = Math.min(a.r.anz[sym] * Math.max(1, a.r.koeff), 5), k = Math.min(1, (W - 16) / (136 * (n - 1) + 120)), egW = sym === "He" ? [90] : [0, 90, 180, 270]; let s = verlauf([e.farbe]) + `<g transform="translate(${cx} ${cy}) scale(${k.toFixed(3)}) translate(${-cx} ${-cy})">`; for (let i = 0; i < n; i++) { const ax = cx + (i - (n - 1) / 2) * 136; s += `<g data-tok="${a.atome[0].tok}">` + C(ax, cy, 38, `url(#${gid(e.farbe)})`, 'filter="url(#sch)" stroke="rgba(23,38,43,.25)"') + T(ax, cy + 11, sym, { s: 30, w: 700, k: "sg" }) + egW.map(wg => kugelPaar(ax, cy, 38, wg, 110)).join("") + "</g>"; } return s + "</g>" + T(cx, cy + 92, "volle Außenschale: nur Elektronenpaare, keine ungepaarten Elektronen", { s: 14.5, f: LEISE, w: 500 }); }
   if (a.typ === "leer") return T(cx, cy, "Tippe oben eine Formel ein – oder wähle rechts ein Element.", { s: 17, f: LEISE, w: 500 });
   return T(cx, cy - 10, a.typ === "fehler" ? "Die Eingabe ist noch keine Formel." : "Hier kann das Modell nichts zeigen.", { s: 18, f: a.typ === "fehler" ? ROT : LEISE, w: 600 }) + T(cx, cy + 20, "Die markierte Stelle oben erklärt, warum.", { s: 14, f: LEISE, w: 500 });
 }
@@ -231,6 +249,58 @@ function szene(a) {
   $("szene-satz").innerHTML = satz;
 }
 
+/* ---------- Herleitung („Wie komme ich darauf?“) ---------- */
+function atomKurzInfo(sym) {
+  const e = E[sym]; if (!e) return "";
+  if (e.art === "nm") {
+    const fp = Math.floor(((e.ae || 0) - e.arme) / 2);
+    return `${e.hg ? `HG ${e.hg} (${e.ae} Außenelektronen) → ` : ""}${fp ? `${fp} freie${fp === 1 ? "s" : ""} Paar${fp === 1 ? "" : "e"} + ` : ""}${e.arme} ungepaarte${e.arme === 1 ? "s" : ""} e⁻ → ${e.arme} Bindung${e.arme === 1 ? "" : "en"}`;
+  }
+  if (e.art === "eg") return `HG VIII (${e.ae} Außenelektronen) → volle Schale, 0 ungepaarte e⁻`;
+  return e.hg ? `HG ${e.hg} (${e.ae} Außenelektron${e.ae > 1 ? "en" : ""}) → gibt ${e.kat.join(" oder ")} e⁻ ab → ${e.kat.map(k => sym + FW.hoch(k)).join("/")}` : `Nebengruppe → bildet ${e.kat.map(k => sym + FW.hoch(k)).join(" oder ")}-Ionen`;
+}
+function lewisMini(sym) {
+  const e = E[sym]; if (!e) return "";
+  const fp = e.art === "eg" ? (e.ae / 2) : e.art === "nm" ? Math.floor(((e.ae || 0) - e.arme) / 2) : 0;
+  const ung = e.art === "nm" ? e.arme : 0;
+  const pos = [[17, 4, true], [30, 17, false], [17, 30, true], [4, 17, false]];   // oben, rechts, unten, links
+  let g = "";
+  for (let i = 0; i < Math.min(4, fp + ung); i++) {
+    const [x, y, horiz] = pos[i];
+    if (i < fp) g += horiz ? `<line x1="${x - 4.5}" y1="${y}" x2="${x + 4.5}" y2="${y}" stroke="#9de1e6" stroke-width="2" stroke-linecap="round"/>` : `<line x1="${x}" y1="${y - 4.5}" x2="${x}" y2="${y + 4.5}" stroke="#9de1e6" stroke-width="2" stroke-linecap="round"/>`;
+    else g += `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffd27a"/>`;
+  }
+  return `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">${g}<text x="17" y="21.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="IBM Plex Mono,monospace">${sym}</text></svg>`;
+}
+function herleitungHtml(a) {
+  if (!["molekuel", "salz", "edelgas", "ion", "ausnahme"].includes(a.typ)) return "";
+  const syms = Object.keys(a.r.anz || {}).filter(s => E[s]);
+  if (!syms.length) return "";
+  let body = "";
+  if (a.typ === "molekuel" || a.typ === "ausnahme") {
+    const chips = syms.map(s => {
+      const e = E[s], fp = Math.floor(((e.ae || 0) - e.arme) / 2);
+      return `<span class="hl-chip">${lewisMini(s)}<span><b>${s}</b> (HG ${e.hg}): ${e.ae} e⁻ = ${fp ? `${fp} Paar${fp > 1 ? "e" : ""} + ` : ""}${e.arme} ungepaart</span></span>`;
+    }).join("");
+    const schwerZahl = (a.atome || []).filter(x => x.sym !== "H").length;
+    body = `<p class="hl-schritt"><b>1. Aus dem Periodensystem (Hauptgruppe = Außenelektronen):</b> Erst alle Elektronenpaare bilden, die übrigen sind ungepaart (gelbe Punkte).</p><div class="herleitung-atome">${chips}</div>` +
+      `<p class="hl-schritt"><b>2. Ungepaarte Elektronen paaren:</b> Je 2 ungepaarte Elektronen bilden 1 Elektronenpaarbindung. Bleiben zwischen zwei Atomen weitere ungepaarte Elektronen, entstehen Doppel- oder Dreifachbindungen.${a.r.ladung ? ` Ladung ${a.r.ladung > 0 ? "+" : "−"} verändert die Elektronenzahl entsprechend.` : ""}</p>` +
+      (schwerZahl >= 3 ? `<p class="hl-schritt"><b>Hinweis:</b> Die Hauptgruppe legt die Zahl der Bindungen je Atom fest – bei größeren Molekülen gibt es oft mehrere mögliche Verknüpfungen (Isomere).</p>` : "");
+  } else if (a.typ === "salz" && a.ionen) {
+    const { kat, an } = a.ionen, ek = E[kat.sym], ea = E[an.f];
+    body = `<p class="hl-schritt"><b>1. Positives Ion:</b> ${ek ? `${ek.name} (${ek.hg ? `Hauptgruppe ${ek.hg}, ${ek.ae} Außenelektron${ek.ae > 1 ? "en" : ""}` : "Nebengruppe"}) gibt ${kat.q} e⁻ ab → ${kat.sym}${FW.hoch(kat.q)}.` : `${kat.name}-Ion ${kat.sym}${FW.hoch(kat.q)} bleibt als Gruppe zusammen.`}</p>` +
+      `<p class="hl-schritt"><b>2. Negatives Ion:</b> ${an.gruppe ? `${an.name}-Ion (${an.f}${FW.hoch(an.q)}) ist ein Molekülion und bleibt als Gruppe zusammen.` : `${ea.name} (Hauptgruppe ${ea.hg}, ${ea.ae} Außenelektronen) nimmt ${Math.abs(an.q)} e⁻ bis zur vollen Schale (8 e⁻) auf → ${an.f}${FW.hoch(an.q)}.`}</p>` +
+      `<p class="hl-schritt"><b>3. Ladungsausgleich:</b> Anzahl der Ionen so wählen, dass die Summe aus + und − genau 0 ergibt (kleinstes Verhältnis).</p>`;
+  } else if (a.typ === "edelgas") {
+    const s = syms[0], e = E[s];
+    body = `<div class="herleitung-atome"><span class="hl-chip">${lewisMini(s)}<span><b>${s}</b> (HG VIII): ${e.ae} Außenelektronen = volle Schale</span></span></div><p class="hl-schritt">Weil alle Außenelektronen schon gepaart sind, gibt es keine ungepaarten Elektronen für Bindungen.</p>`;
+  } else if (a.typ === "ion" && a.ionen) {
+    const i = a.ionen[0], e = E[i.sym];
+    body = `<p class="hl-schritt">${e.hg ? `<b>Hauptgruppe ${e.hg}</b> → ${e.ae} Außenelektron${e.ae > 1 ? "en" : ""}. ` : ""}${e.art === "m" ? `Metalle erreichen die Edelgaskonfiguration, indem sie Außenelektronen abgeben.` : `Nichtmetalle füllen ihre Außenschale durch Elektronenaufnahme auf (bei H⁺ wird das einzige Elektron abgegeben).`}</p>`;
+  }
+  return `<details class="herleitung"${z.herleitung ? " open" : ""}><summary>Wie komme ich darauf?</summary><div class="herleitung-body">${body}</div></details>`;
+}
+
 /* ---------- Anzeige ---------- */
 const STATUS = { gruen: "✓ geht auf", rot: "✗ geht nicht auf", orange: "! kürzen", violett: "gibt es · Modell reicht nicht", grau: "? offen", leer: "" };
 function anzeigen() {
@@ -263,12 +333,12 @@ function anzeigen() {
     else if (a.typ === "molion") { f = a.molion.f; q = a.molion.q; name = a.molion.name; n = Math.max(1, r.koeff); }
     else { const i = a.ionen[0], e = E[i.sym]; f = i.sym; q = i.q; name = e.art === "m" ? e.name : q > 0 ? "Wasserstoff" : e.anName || e.name; n = Math.max(1, r.koeff); }
     $("auswahl").innerHTML = `<span><b>${fHtml(f)}<sup>${Math.abs(q) > 1 ? Math.abs(q) : ""}${q > 0 ? "+" : "−"}</sup></b> ${name}-Ion · ${ladTxt(q)}</span>${stufe(n)}`;
-  } else if (t) { const e = E[t.sym]; $("auswahl").innerHTML = `<span><b style="color:${tinte(t.sym)}">${t.sym}</b> ${e.name} · ${e.art === "nm" ? `${e.arme} Arm${e.arme > 1 ? "e" : ""}` : e.art === "m" ? `bildet ${e.kat.map(k => k + "+").join(" oder ")}-Ionen` : "keine Arme"}</span><span class="stufe"><button type="button" data-st="-1" aria-label="weniger">−</button><output>${t.n}</output><button type="button" data-st="1" aria-label="mehr">+</button></span>`; }
+  } else if (t) { const e = E[t.sym]; $("auswahl").innerHTML = `<span><b style="color:${tinte(t.sym)}">${t.sym}</b> ${e.name} · ${atomKurzInfo(t.sym)}</span><span class="stufe"><button type="button" data-st="-1" aria-label="weniger">−</button><output>${t.n}</output><button type="button" data-st="1" aria-label="mehr">+</button></span>`; }
   // Modell
   const sys = $("sys"), rc = sys.getBoundingClientRect(), W = Math.max(280, Math.round(rc.width)), H = Math.max(240, Math.round(rc.height));
   sys.setAttribute("viewBox", `0 0 ${W} ${H}`);
   sys.innerHTML = (a.typ === "molekuel" || a.typ === "ausnahme") && a.atome ? zeichneMolekuel(a, W, H) : a.typ === "salz" && a.ionen ? zeichneSalz(a, W, H) : zeichneSonst(a, W, H);
-  const OHNE = { salz: "Salze bestehen aus Ionen in einem Gitter – es gibt keine Bindungsstriche zwischen einzelnen Teilchen.", metall: "Metalle bilden ein Gitter aus Atomen – es gibt keine Moleküle mit Valenzstrichen.", edelgas: "Edelgas-Atome haben keine Arme und keine Bindungen.", ion: "Ein einzelnes Ion hat keine Bindungen, die man als Striche zeichnen könnte.", molion: "Das Modell zeigt dieses Molekülion als Gruppe – das Armmodell reicht hier nicht." };
+  const OHNE = { salz: "Salze bestehen aus Ionen in einem Gitter – es gibt keine Elektronenpaarbindungen zwischen einzelnen Teilchen.", metall: "Metalle bilden ein Gitter aus Atomen – es gibt keine Moleküle mit Valenzstrichen.", edelgas: "Edelgas-Atome haben eine volle Außenschale und keine Elektronenpaarbindungen.", ion: "Ein einzelnes Ion hat keine Bindungen, die man als Valenzstriche zeichnen könnte.", molion: "Das Modell zeigt dieses Molekülion als Gruppe – das einfache Bindungsmodell reicht hier nicht." };
   const keine = OHNE[a.typ] || "";
   $("ansicht").querySelectorAll("button").forEach(b => { b.disabled = !!keine; b.title = keine; });
   $("ansicht-hinweis").textContent = keine; $("ansicht-hinweis").hidden = !keine;
@@ -277,7 +347,11 @@ function anzeigen() {
   const f = r.text.trim() ? fHtml(r.text.trim()) : "–";
   let w = [["Formel", `<span class="f">${f}</span>`]];
   if (a.typ === "salz" && a.ionen) w.push(["Ionen", `${r.koeff > 1 ? `${r.koeff} × (` : ""}${a.ionen.kat.n} ${a.ionen.kat.sym === "NH4" ? "NH<sub>4</sub>" : a.ionen.kat.sym}<sup>${a.ionen.kat.q > 1 ? a.ionen.kat.q : ""}+</sup> · ${a.ionen.an.n} ${fHtml(a.ionen.an.f)}<sup>${Math.abs(a.ionen.an.q) > 1 ? Math.abs(a.ionen.an.q) : ""}−</sup>${r.koeff > 1 ? ")" : ""}`], ["Ladungen", `+${a.ladungPlus} / −${a.ladungMinus}`]);
-  else if (a.atome && a.geruest) w.push(["Atome", String(a.atome.length * Math.max(1, r.koeff))], ["Arme verbunden", `${a.gebunden ?? 0} von ${a.arme ?? 0}`]);
+  else if (a.typ === "edelgas" && a.atome) w.push(["Atome", String((r.anz[a.atome[0].sym] || 1) * Math.max(1, r.koeff))], ["Bindungen", "0 (volle Schale)"]);
+  else if (a.atome && a.geruest) {
+    const bind = a.bindungen ?? 0, frei = a.freiSumme ?? 0;
+    w.push(["Atome", String(a.atome.length * Math.max(1, r.koeff))], frei ? ["Bindungen / frei", `${bind} · <span class="rot-zahl">${frei} ungepaart</span>`] : ["Bindungen (e⁻-Paare)", String(bind)]);
+  }
   else w.push(["Art", { metall: "Metall", ion: "Ion", molion: "Molekülion", edelgas: "Edelgas", fehler: "–", leer: "–", neutral: "–" }[a.typ] || "–"], ["", ""]);
   w.push(["Stoff", a.stoff ? esc(a.stoff[0]) : a.status === "gruen" ? "unbekannt" : "–"]);
   $("werte").innerHTML = w.slice(0, 4).map(([k, v]) => `<div><dt>${k}</dt><dd>${v || "&nbsp;"}</dd></div>`).join("");
@@ -285,7 +359,10 @@ function anzeigen() {
   let h = a.satz ? `<p>${a.status === "gruen" ? "<b>Geht auf.</b> " : a.status === "rot" && a.typ !== "fehler" ? "<b>Geht nicht auf.</b> " : ""}${satzHtml(a.satz)}</p>` : "<p>Tippe eine Formel ein, zum Beispiel H2O.</p>";
   if (r.warn.length) h += `<p class="warnung">${r.warn.map(x => satzHtml(x.t)).join(" ")}</p>`;
   if (a.vorschlag && a.vorschlag.length) h += `<div class="vorschlaege">Meintest du ${a.vorschlag.map(v => `<button type="button" data-f="${esc(v)}">${fHtml(v)}</button>`).join("")}</div>`;
+  h += herleitungHtml(a);
   $("erklaer").innerHTML = h;
+  const det = $("erklaer").querySelector(".herleitung");
+  if (det) det.addEventListener("toggle", () => { z.herleitung = det.open; });
   szene(a);
   history.replaceState(null, "", "#" + encodeURIComponent(z.text));
 }
@@ -321,7 +398,7 @@ $("auswahl").addEventListener("click", e => {
 });
 // Baukasten
 const KASTEN = ["H", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "He", "Li", "Na", "K", "Mg", "Ca", "Al", "Fe", "Cu", "Zn", "Ag"];
-$("kasten").innerHTML = KASTEN.map(s => { const e = E[s]; return `<button type="button" data-el="${s}" title="${e.name}"><i style="background:${e.farbe}"></i><b style="color:${tinte(s)}">${s}</b><small>${e.art === "nm" ? `${e.arme} Arm${e.arme > 1 ? "e" : ""}` : e.art === "m" ? e.kat.map(k => k + "+").join("/") : "0 Arme"}</small></button>`; }).join("");
+$("kasten").innerHTML = KASTEN.map(s => { const e = E[s]; return `<button type="button" data-el="${s}" title="${e.name} – ${atomKurzInfo(s)}"><i style="background:${e.farbe}"></i><b style="color:${tinte(s)}">${s}</b><small>${e.art === "nm" ? `${e.arme} Bind.` : e.art === "m" ? e.kat.map(k => k + "+").join("/") : "0 Bind."}</small></button>`; }).join("");
 const ladungTeilen = t => { const r = FW.lesen(t); const k = r.Z.findIndex(c => c.k === "lad"); let body = k >= 0 ? t.slice(0, k) : t; body = body.replace(/[\s^]+$/, ""); return { body, q: r.ladung }; };
 const ladungText = (body, q) => q === 0 ? body : Math.abs(q) === 1 ? body + (q > 0 ? "+" : "-") : `${body} ${Math.abs(q)}${q > 0 ? "+" : "-"}`;
 $("kasten").addEventListener("click", e => {
@@ -343,14 +420,14 @@ $("beispiele").addEventListener("click", e => { const b = e.target.closest("[dat
 /* ---------- Stimmt das? ---------- */
 const KARTEN = [
   ["Die 2 in H₂O und die 2 in 2 H₂O bedeuten dasselbe.", "<b>Nein.</b> Die kleine Zahl (Index) zählt Atome in einem Molekül, die große Zahl davor (Koeffizient) zählt ganze Moleküle. 2 H₂O sind zwei getrennte Wassermoleküle.", "2H2O"],
-  ["Atome können sich mit beliebig vielen anderen verbinden – H₃O ist auch Wasser.", "<b>Nein.</b> Sauerstoff hat zwei Arme. Drei Wasserstoff-Atome bringen drei Arme mit: Einer bleibt frei.", "H3O"],
-  ["H₃O gibt es gar nicht.", "<b>Doch – mit Ladung.</b> Als H₃O⁺ (Oxonium-Ion) hat das O einen Arm mehr. Es spielt bei Säuren eine große Rolle.", "H3O+"],
-  ["Sauerstoff schreibt man einfach O.", "<b>Nicht als Stoff.</b> Ein einzelnes O-Atom hat zwei freie Arme. Sauerstoff kommt als O₂ vor, mit einer Doppelbindung.", "O"],
+  ["Atome können sich mit beliebig vielen anderen verbinden – H₃O ist auch Wasser.", "<b>Nein.</b> Sauerstoff (HG VI) hat zwei freie Elektronenpaare und nur zwei ungepaarte Elektronen. Drei H-Atome bringen drei ungepaarte Elektronen mit: Eines bleibt ungepaart.", "H3O"],
+  ["H₃O gibt es gar nicht.", "<b>Doch – mit Ladung.</b> Als H₃O⁺ (Oxonium-Ion) hat das O ein Elektron weniger und bildet drei Elektronenpaarbindungen plus ein freies Elektronenpaar. Es spielt bei Säuren eine große Rolle.", "H3O+"],
+  ["Sauerstoff schreibt man einfach O.", "<b>Nicht als Stoff.</b> Ein einzelnes O-Atom hat zwei ungepaarte Elektronen. Sauerstoff kommt als O₂ vor, mit einer Doppelbindung.", "O"],
   ["NaCl ist ein Molekül aus einem Natrium und einem Chlor.", "<b>Nein.</b> Kochsalz besteht aus Ionen in einem Gitter. NaCl nennt nur das Verhältnis 1 : 1.", "NaCl"],
   ["Bei MgCl wird die Ladung von Magnesium einfach kleiner.", "<b>Nein.</b> Mg²⁺ bleibt Mg²⁺. Ausgleichen geht nur über die Anzahl: Es braucht zwei Cl⁻.", "MgCl"],
   ["Aluminium und Sauerstoff ergeben AlO.", "<b>Nein.</b> Al³⁺ und O²⁻: +3 gegen −2. Erst bei 2 : 3 (Al₂O₃) gleichen sich +6 und −6 aus.", "AlO"],
   ["Mg₂Cl₄ ist genauso richtig wie MgCl₂.", "<b>Fast.</b> Die Ladungen gehen auf, aber bei Salzen schreibt man das kleinste Verhältnis.", "Mg2Cl4"],
-  ["In CO₂ hängen die Sauerstoff-Atome mit einfachen Strichen am C.", "<b>Nein.</b> C hat vier Arme, jedes O zwei: Es entstehen zwei Doppelbindungen.", "CO2"],
+  ["In CO₂ hängen die Sauerstoff-Atome mit einfachen Strichen am C.", "<b>Nein.</b> C (HG IV) hat vier ungepaarte Elektronen, jedes O (HG VI) zwei: Es entstehen zwei Doppelbindungen (4 Elektronenpaarbindungen).", "CO2"],
   ["H₂O₂ ist ein Tippfehler für H₂O.", "<b>Nein.</b> Wasserstoffperoxid geht auf: O–O in der Mitte, an jedem O ein H. Das Modell prüft nach Regeln, nicht nach bekannten Namen.", "H2O2"]
 ];
 $("karten").innerHTML = KARTEN.map(([q, a], i) => `<div class="k"><q>${q}</q><p id="l${i}" hidden>${a}</p><button type="button" data-k="${i}">Im Modell prüfen</button></div>`).join("");
