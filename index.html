@@ -1,85 +1,136 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Die Formelwerkstatt · Chemische Formeln zum Anfassen</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Formeln">
-<meta name="description" content="Tippe eine chemische Formel ein und sieh sie als Modell: Kugeln mit freien Elektronenpaaren, Valenzstriche, Ionen mit Ladung. Das Modell zeigt sofort, ob die Formel aufgeht – und wie man darauf kommt.">
-<meta name="theme-color" content="#eceee9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e6b73'/%3E%3Cpath d='M18 40 L32 28 L46 40' stroke='%23e7ebe6' stroke-width='5' fill='none'/%3E%3Ccircle cx='32' cy='28' r='11' fill='%23e2403a'/%3E%3Ccircle cx='17' cy='41' r='7' fill='%23fff'/%3E%3Ccircle cx='47' cy='41' r='7' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
-<script src="daten.js?v=7" defer></script>
-<script src="modell.js?v=7" defer></script>
-<script src="app.js?v=7" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f6eee5">
+  <meta name="description" content="Untersuche chemische Formeln als Kugelmodell, Valenzstrichformel oder mit einer Ladungswaage.">
+  <title>Formelwerkstatt · Naturwissenschaftliches Lernmodell</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="daten.js" defer></script>
+  <script src="modell.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
-<div class="seite">
-  <header class="kopf">
-    <div>
-      <p class="kicker">Chemie · Formeln · Klasse 7–10</p>
-      <h1>Die Formelwerkstatt</h1>
+  <main class="seite">
+    <header class="kopf">
+      <div class="marke">Formelwerkstatt</div>
+      <div class="kopf-aktionen">
+        <button type="button" class="ruhig" id="grenzen">Modellgrenzen</button>
+        <button type="button" id="lernweg" aria-haspopup="dialog">Lernweg</button>
+        <button type="button" id="reset">Zurücksetzen</button>
+        <nav class="stationen" aria-label="Stationswechsel">
+          <button type="button" id="zurueck" disabled>‹ Zurück</button>
+          <button type="button" id="weiter" class="primaer">Weiter ›</button>
+        </nav>
+      </div>
+    </header>
+
+    <header class="frage">
+      <h1 id="frage">Was steckt in H₂O?</h1>
+      <p id="auftrag">Tippe ein Atom an und finde das passende Zeichen in der Formel.</p>
+    </header>
+
+    <div class="buehne">
+      <section class="held" id="held" aria-label="Formelmodell">
+        <div class="eingabegruppe">
+          <label for="formel" class="feldname">Chemische Formel</label>
+          <div class="eingabezeile">
+            <div class="eingabe">
+              <span class="spiegel" id="spiegel" aria-hidden="true"></span>
+              <input id="formel" type="text" value="H2O" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+            </div>
+            <p class="status" id="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="flaeche" id="flaeche">
+          <svg id="sys" role="img" aria-label="Teilchenmodell"></svg>
+          <p class="tipp" id="tipp">Teilchen antippen</p>
+        </div>
+
+        <div class="modellleiste">
+          <div class="seg" id="ansicht" role="group" aria-label="Darstellung">
+            <button type="button" data-v="kugel" aria-pressed="true">Kugeln</button>
+            <button type="button" data-v="strich" aria-pressed="false">Valenzstriche</button>
+          </div>
+          <div class="teilchen-auswahl" id="teilchen-auswahl" hidden>
+            <label for="teilchen">Teilchen</label>
+            <select id="teilchen"><option value="">Auswählen</option></select>
+          </div>
+        </div>
+        <p class="hinweis" id="ansicht-hinweis" hidden></p>
+        <div class="auswahl" id="auswahl" hidden></div>
+        <dl class="werte" id="werte"></dl>
+      </section>
+
+      <aside class="pult" aria-label="Formeln untersuchen">
+        <section class="vergleich" aria-labelledby="vergleich-titel">
+          <h2 id="vergleich-titel">Wasser untersuchen</h2>
+          <div class="proben" id="proben" aria-label="Formeln vergleichen"></div>
+        </section>
+
+        <details class="werkbank" id="werkbank">
+          <summary>Baukasten</summary>
+          <p>Tippe ein Element an, um es an die Formel anzuhängen.</p>
+          <div class="kasten" id="kasten"></div>
+          <div class="knoepfe" id="werkzeug">
+            <button type="button" data-w="plus">Ladung +</button>
+            <button type="button" data-w="minus">Ladung −</button>
+            <button type="button" data-w="zurueck" aria-label="Letztes Zeichen löschen">⌫</button>
+            <button type="button" data-w="leer">Leeren</button>
+          </div>
+        </details>
+
+        <details class="werkbank">
+          <summary>Weitere Beispiele</summary>
+          <div class="beispiele" id="beispiele"></div>
+        </details>
+      </aside>
+
+      <section class="beobachtung" aria-labelledby="beobachtung-titel">
+        <div>
+          <h2 id="beobachtung-titel">Was zeigt das Modell?</h2>
+          <div class="erklaer" id="erklaer" aria-live="polite"></div>
+        </div>
+        <figure class="szene">
+          <div class="szene-bild" id="szene" aria-hidden="true"></div>
+          <figcaption id="szene-satz"></figcaption>
+        </figure>
+      </section>
     </div>
-    <p class="lead">Tippe eine Formel ein. Jedes Zeichen wird zu einem Teil des Modells – und das Modell zeigt, ob sie aufgeht.</p>
-  </header>
 
-  <main class="buehne">
-    <section class="held" id="held" aria-label="Modell">
-      <div class="eingabezeile">
-        <label class="eingabe" for="formel">
-          <span class="spiegel" id="spiegel" aria-hidden="true"></span>
-          <input id="formel" type="text" value="H2O" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="erklaer" aria-label="Formel">
-        </label>
-        <p class="status" id="status" aria-live="polite"></p>
-      </div>
-      <div class="auswahl" id="auswahl" hidden></div>
-      <div class="flaeche">
-        <p class="tipp" id="tipp">Kugel antippen: zeigt ihr Zeichen in der Formel</p>
-        <svg id="sys" role="img" aria-labelledby="erklaer"></svg>
-      </div>
-      <dl class="werte" id="werte"></dl>
-      <div class="erklaer" id="erklaer" aria-live="polite"></div>
-    </section>
-
-    <aside class="pult" aria-label="Baukasten und Beispiele">
-      <div class="karte">
-        <div class="seg" id="ansicht" role="group" aria-label="Darstellung">
-          <button type="button" data-v="kugel" aria-pressed="true">Kugeln</button>
-          <button type="button" data-v="strich" aria-pressed="false">Valenzstriche</button>
-        </div>
-        <div class="hinweis" id="ansicht-hinweis" hidden></div>
-        <p class="unter">Baukasten: antippen fügt das Element an</p>
-        <div class="kasten" id="kasten"></div>
-        <div class="knoepfe" id="werkzeug">
-          <button type="button" data-w="plus">Ladung +</button>
-          <button type="button" data-w="minus">Ladung −</button>
-          <button type="button" data-w="zurueck" aria-label="Letztes Zeichen löschen">⌫</button>
-          <button type="button" data-w="leer">Leeren</button>
-        </div>
-        <p class="unter">Beispiele</p>
-        <div class="beispiele" id="beispiele"></div>
-      </div>
-      <figure class="szene">
-        <div class="szene-bild" id="szene" aria-hidden="true"></div>
-        <figcaption id="szene-satz"></figcaption>
-      </figure>
-    </aside>
+    <details class="pruefen">
+      <summary>Stimmt das?</summary>
+      <p class="hinweis">Überlege zuerst. Mit „Im Modell prüfen“ öffnest du die passende Formel.</p>
+      <div class="karten" id="karten"></div>
+    </details>
+    <footer><a href="RECHERCHE.md">Quellen und fachlicher Hintergrund</a></footer>
   </main>
 
-  <section class="pruefen" aria-labelledby="pruefen-titel">
-    <h2 id="pruefen-titel">Stimmt das?</h2>
-    <p class="sub">Diese Sätze hört man oft. Überlege zuerst selbst, dann tippt das Modell die passende Formel ein.</p>
-    <div class="karten" id="karten"></div>
-  </section>
+  <dialog id="lernweg-dialog" aria-labelledby="lernweg-titel">
+    <header class="dialogkopf">
+      <h2 id="lernweg-titel">Lernweg</h2>
+      <form method="dialog"><button type="submit">Schließen</button></form>
+    </header>
+    <nav id="lernliste" aria-label="Stationen"></nav>
+  </dialog>
 
-  <footer class="fuss">Das Modell prüft nach einfachen Regeln (ungepaarte Elektronen / Oktettregel, Ladungsausgleich) und zeigt ein mögliches Gerüst – nicht unbedingt die echte Form des Moleküls. Quellen: <a href="RECHERCHE.md">RECHERCHE.md</a></footer>
-</div>
-<script>/* iOS: Doppeltipp-Zoom abfangen; der zweite Tipp wirkt trotzdem */
-{let t0=0,sx=0,sy=0;document.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});document.addEventListener('touchend',e=>{if(e.touches.length)return;const p=e.changedTouches&&e.changedTouches[0];if(p&&Math.hypot(p.clientX-sx,p.clientY-sy)>=10)return;const n=performance.now(),el=e.target;if(n-t0<380&&!el.closest('input,textarea,select,svg')){e.preventDefault();(el.closest('button,a,label')||el).click?.()}t0=n},{passive:false})}</script>
+  <dialog id="grenzen-dialog" aria-labelledby="grenzen-titel">
+    <header class="dialogkopf">
+      <h2 id="grenzen-titel">Was das Modell vereinfacht</h2>
+      <form method="dialog"><button type="submit">Schließen</button></form>
+    </header>
+    <ul>
+      <li>Das Modell zeigt Bindungen und Ladungsverhältnisse schematisch. Kugelgrößen, Abstände und Bindungswinkel sind keine Messwerte.</li>
+      <li>Die Summenformel kann zu mehreren Strukturen passen. Das Modell zeichnet ein mögliches Gerüst.</li>
+      <li>Die Ladungswaage vergleicht positive und negative Ladungen. Die Salzformel beschreibt das Ionenverhältnis im Gitter.</li>
+      <li>Die vereinfachten Bindungsregeln decken nur einen Teil der Verbindungen ab.</li>
+    </ul>
+  </dialog>
 </body>
 </html>
