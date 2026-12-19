@@ -44,9 +44,12 @@ FW.E = {
 /* Molekülionen: Zusammensetzung → Ladung */
 FW.IONEN = [
   { f: "OH", z: { O: 1, H: 1 }, q: -1, name: "Hydroxid" },
-  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat", innen: "Im Inneren trägt das N-Atom selbst eine positive und zwei O-Atome je eine negative Ladung – so weit reicht das einfache Bindungsmodell nicht." },
+  { f: "O2", z: { O: 2 }, q: -1, name: "Superoxid", innen: "Die tiefgestellte 2 zählt zwei Sauerstoffatome. Das Superoxid-Ion ist ein Radikalion. Seine Bindung wird hier nicht als Lewis-Formel gezeichnet." },
+  { f: "O2", z: { O: 2 }, q: -2, name: "Peroxid", innen: "Zwei Sauerstoffatome sind durch eine Einfachbindung verbunden. Die Gesamtladung des Peroxid-Ions beträgt 2−." },
+  { f: "NO2", z: { N: 1, O: 2 }, q: -1, name: "Nitrit" },
+  { f: "NO3", z: { N: 1, O: 3 }, q: -1, name: "Nitrat", innen: "In einer Lewis-Grenzstruktur trägt N die Formalladung +1, zwei O-Atome tragen je −1. Im Nitrat-Ion sind alle drei N–O-Bindungen gleichwertig." },
   { f: "HCO3", z: { H: 1, C: 1, O: 3 }, q: -1, name: "Hydrogencarbonat" },
-  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat", innen: "Im Inneren bildet das S-Atom mehr als zwei Bindungen – mehr, als das einfache Bindungsmodell zeigt." },
+  { f: "SO4", z: { S: 1, O: 4 }, q: -2, name: "Sulfat", innen: "Die Kapsel steht für das gesamte Ion. Die S–O-Bindungen werden in dieser Ansicht nicht aufgelöst." },
   { f: "CO3", z: { C: 1, O: 3 }, q: -2, name: "Carbonat" },
   { f: "PO4", z: { P: 1, O: 4 }, q: -3, name: "Phosphat", innen: "Im Inneren bildet das P-Atom mehr als drei Bindungen – mehr, als das einfache Bindungsmodell zeigt." },
   { f: "NH4", z: { N: 1, H: 4 }, q: 1, name: "Ammonium" }
@@ -54,7 +57,6 @@ FW.IONEN = [
 
 /* Gibt es, sprengt aber das einfache Bindungsmodell (Schlüssel: Formel in Hill-Schreibweise ohne Einsen, mit Ladung) */
 FW.AUSNAHMEN = {
-  "CO": "Kohlenstoffmonoxid gibt es (giftiges Gas). Im einfachen Modell blieben am C zwei ungepaarte Elektronen übrig; tatsächlich ist es eine Dreifachbindung mit Ladungsverschiebung.",
   "NO": "Stickstoffmonoxid gibt es (Autoabgas). Es hat ein ungepaartes Elektron – das einfache Bindungsmodell reicht hier nicht.",
   "NO2": "Stickstoffdioxid gibt es (braunes Abgas). Es hat ein ungepaartes Elektron – das einfache Bindungsmodell reicht hier nicht.",
   "N2O": "Distickstoffmonoxid (Lachgas) gibt es. Es lässt sich nur mit Ladungen im Molekül beschreiben.",
@@ -73,6 +75,9 @@ FW.AUSNAHMEN = {
 
 /* Gerüste bekannter Stoffe, die die einfache Suche nicht trifft (Schlüssel wie FW.STOFFE; schwere Atome nach Reihenfolge, H füllt den Rest) */
 FW.GERUESTE = {
+  "CO": "C1#O1",
+  "ethanol": "C1-C2 C2-O1",
+  "dimethylether": "C1-O1 O1-C2",
   "C2H4O2": "C1-C2 C2=O1 C2-O2",                                                  // Essigsäure CH3–COOH
   "CH2O3": "C1=O1 C1-O2 C1-O3",                                                   // Kohlensäure (HO)2C=O
   "C6H12O6": "O1=C1 C1-C2 C2-C3 C3-C4 C4-C5 C5-C6 C2-O2 C3-O3 C4-O4 C5-O5 C6-O6"  // Glucose, offene Kette
@@ -84,13 +89,13 @@ FW.STOFFE = {
   "CH4": ["Methan (Erdgas)", "herd"], "H3N": ["Ammoniak", "reiniger"], "O2": ["Sauerstoff", "atmen"], "N2": ["Stickstoff", "luft"], "H2": ["Wasserstoff", "flasche"],
   "Cl2": ["Chlor", "flasche"], "ClH": ["Chlorwasserstoff (Gas)", "flasche"], "ClNa": ["Natriumchlorid (Kochsalz)", "salz"], "Cl2Mg": ["Magnesiumchlorid", "kristall"],
   "CCaO3": ["Calciumcarbonat (Kalk)", "kalk"], "HNaO": ["Natriumhydroxid", "flasche"], "Al2O3": ["Aluminiumoxid", "stein"], "Fe2O3": ["Eisen(III)-oxid (Rost)", "rost"],
-  "CuO": ["Kupfer(II)-oxid", "stein"], "C2H6O": ["Ethanol (Alkohol)", "flasche"], "C6H12O6": ["Glucose (Traubenzucker)", "zucker"], "C3H8": ["Propan", "herd"],
+  "CuO": ["Kupfer(II)-oxid", "stein"], "ethanol": ["Ethanol (Alkohol)", "flasche"], "dimethylether": ["Dimethylether", "flasche"], "CH3": ["Methylradikal", "flasche"], "C6H12O6": ["Glucose (Traubenzucker)", "zucker"], "C3H8": ["Propan", "herd"],
   "C2H6": ["Ethan", "herd"], "C2H4": ["Ethen", "obst"], "C2H2": ["Ethin", "flamme"], "H3O+": ["Oxonium-Ion", "saeure"], "HO-": ["Hydroxid-Ion", "seife"],
   "H4N+": ["Ammonium-Ion", "duenger"], "MgO": ["Magnesiumoxid", "flamme"], "CaO": ["Calciumoxid (Branntkalk)", "stein"], "Na+": ["Natrium-Ion", "wasser"], "Cl-": ["Chlorid-Ion", "wasser"],
   "H+": ["Wasserstoff-Ion (Proton)", "saeure"], "O2-": ["Oxid-Ion", "stein"], "CO32-": ["Carbonat-Ion", "kalk"], "CHO3-": ["Hydrogencarbonat-Ion", "sprudel"],
   "He": ["Helium", "ballon"], "Ne": ["Neon", "leuchte"], "Ar": ["Argon", "luft"], "CH4O": ["Methanol", "flasche"], "CH2O": ["Methanal (Formaldehyd)", "flasche"], "CH2O2": ["Methansäure (Ameisensäure)", "flasche"],
   "C2H4O2": ["Ethansäure (Essigsäure)", "essig"], "CH2O3": ["Kohlensäure", "sprudel"], "H2S": ["Schwefelwasserstoff", "ei"], "CaCl2": ["Calciumchlorid", "kristall"],
-  "Na2O4S": ["Natriumsulfat", "kristall"], "CaH2O2": ["Calciumhydroxid (Kalkwasser)", "wasser"], "ClH4N": ["Ammoniumchlorid (Salmiak)", "kristall"], "KNO3": ["Kaliumnitrat", "duenger"], "AgCl": ["Silberchlorid", "niederschlag"]
+  "Na2O4S": ["Natriumsulfat", "kristall"], "CaH2O2": ["Calciumhydroxid", "wasser"], "ClH4N": ["Ammoniumchlorid (Salmiak)", "kristall"], "KNO3": ["Kaliumnitrat", "duenger"], "AgCl": ["Silberchlorid", "niederschlag"]
 };
 
 /* Eigene Sätze zur Alltagsszene je Stoff (Schlüssel wie in FW.STOFFE); ohne Eintrag gilt der Satz der Szene */
@@ -111,7 +116,9 @@ FW.STOFFTEXT = {
   "H2": "Wasserstoff ist das leichteste aller Gase.",
   "Cl2": "Chlor ist ein giftiges, gelbgrünes Gas. Man nutzt es zum Desinfizieren, etwa von Schwimmbadwasser.",
   "HNaO": "Natriumhydroxid ist stark ätzend. In Wasser gelöst heißt es Natronlauge.",
-  "C2H6O": "Ethanol ist der Alkohol in Getränken, Desinfektionsmitteln und Brennspiritus.",
+  "ethanol": "Ethanol ist der Alkohol in Getränken, Desinfektionsmitteln und Brennspiritus.",
+  "dimethylether": "Das O-Atom verbindet zwei Methylgruppen. Dimethylether und Ethanol haben die gleiche Summenformel C2H6O.",
+  "CH3": "Das Methylradikal ist ein reaktives Teilchen mit einem ungepaarten Elektron.",
   "CH4O": "Methanol ist giftig und darf nicht getrunken werden.",
   "CH2O": "Methanal (Formaldehyd) ist ein stechend riechendes Gas. In Wasser gelöst konserviert es als Formalin.",
   "CH2O2": "Ameisensäure steckt im Gift der Ameisen und in Brennnesseln.",
