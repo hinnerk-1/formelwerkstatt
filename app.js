@@ -8,14 +8,14 @@ const stationen = [
   {
     name: "Aufbau eines Moleküls",
     frage: "Was steckt in H₂O?",
-    auftrag: "Tippe ein Atom an und finde das passende Zeichen in der Formel.",
+    auftrag: "Jedes Atom im Modell gehört zu einem Zeichen in der Formel. Ein angetipptes Atom hebt sein Zeichen hervor.",
     titel: "Wasser untersuchen",
     proben: [["H2O", "Wasser"], ["H2O2", "Wasserstoff\u00ADperoxid"]],
   },
   {
     name: "Bindungen",
     frage: "Wann entsteht eine Doppelbindung?",
-    auftrag: "Vergleiche die Moleküle in der Valenzstrichansicht. Was bedeuten die parallelen Striche?",
+    auftrag: "Jeder Strich steht für ein gemeinsames Elektronenpaar, zwei parallele Striche für eine Doppelbindung.",
     titel: "Bindungen vergleichen",
     ansicht: "strich",
     proben: [["CO2", "Zwei Doppelbindungen"], ["O2", "Eine Doppelbindung"], ["H2", "Eine Einfachbindung"]],
@@ -23,21 +23,21 @@ const stationen = [
   {
     name: "Index und Koeffizient",
     frage: "Was zählt die Zwei?",
-    auftrag: "Wechsle zwischen den drei Formeln. Zähle erst die Moleküle und dann die Atome pro Molekül.",
+    auftrag: "Die große Zahl davor zählt Moleküle, die kleine Zahl unten zählt Atome in einem Molekül.",
     titel: "Zahlen vergleichen",
     proben: [["2H2O", "Zwei Wassermoleküle"], ["H2O", "Ein Wassermolekül"], ["H2O2", "Zwei O-Atome im Molekül"]],
   },
   {
     name: "Geladene Teilchen",
     frage: "Wie entsteht das Oxonium-Ion?",
-    auftrag: "Wasser nimmt ein Proton auf: H₂O + H⁺ → H₃O⁺. Vergleiche die Bindungen und freien Elektronenpaare vor und nach der Protonenaufnahme.",
+    auftrag: "Wasser nimmt ein Proton auf: H₂O + H⁺ → H₃O⁺. Aus einem freien Elektronenpaar am O wird dabei eine dritte Bindung.",
     titel: "Protonenaufnahme vergleichen",
     proben: [["H2O", "Wasser"], ["H3O+", "Oxonium-Ion"]],
   },
   {
     name: "Salze und Ladungsausgleich",
     frage: "Wann ist die Ladungswaage im Gleichgewicht?",
-    auftrag: "Vergleiche die Ladungen. Ändere die Zahl der Chlorid-Ionen und beobachte die Waage.",
+    auftrag: "Die Zahl der Chlorid-Ionen gleicht die Ladung des Magnesium-Ions aus: Bei 1 : 2 steht die Waage gerade.",
     titel: "Ionenverhältnisse vergleichen",
     proben: [["MgCl", "Ein Chlorid-Ion"], ["MgCl2", "Zwei Chlorid-Ionen"], ["NaCl", "Kochsalz"]],
   },
@@ -845,22 +845,22 @@ $("werkzeug").addEventListener("click", e => {
 $("beispiele").innerHTML = FW.BEISPIELE.map(f => `<button type="button" data-f="${esc(f)}">${fHtml(f)}</button>`).join("");
 $("beispiele").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) setze(b.dataset.f); });
 
-/* ---------- Stimmt das? ---------- */
-const KARTEN = [
-  ["Die 2 in H₂O und die 2 in 2 H₂O bedeuten dasselbe.", "<b>Nein.</b> Die kleine Zahl (Index) zählt Atome in einem Molekül, die große Zahl davor (Koeffizient) zählt ganze Moleküle. 2 H₂O sind zwei getrennte Wassermoleküle.", "2H2O"],
-  ["Wasser hat am Sauerstoff zwei freie Elektronenpaare.", "<b>Ja.</b> Zwei Elektronenpaare verbinden O mit den beiden H-Atomen. Zwei weitere Elektronenpaare bleiben am O frei.", "H2O"],
-  ["Wasser kann ein Proton aufnehmen.", "<b>Ja.</b> Ein freies Elektronenpaar am O bildet eine Bindung zum Proton: H₂O + H⁺ → H₃O⁺. Am O bleibt ein freies Elektronenpaar.", "H3O+"],
-  ["Sauerstoff schreibt man einfach O.", "<b>Nicht als Stoff.</b> Ein einzelnes O-Atom hat zwei ungepaarte Elektronen. Sauerstoff kommt als O₂ vor, mit einer Doppelbindung.", "O"],
-  ["NaCl ist ein Molekül aus einem Natrium und einem Chlor.", "<b>Nein.</b> Kochsalz besteht aus Ionen in einem Gitter. NaCl nennt nur das Verhältnis 1 : 1.", "NaCl"],
-  ["Bei MgCl wird die Ladung von Magnesium einfach kleiner.", "<b>Nein.</b> Mg²⁺ bleibt Mg²⁺. Ausgleichen geht nur über die Anzahl: Es braucht zwei Cl⁻.", "MgCl"],
-  ["Die Verhältnisformel von Aluminiumoxid lautet AlO.", "<b>Nein.</b> Al³⁺ und O²⁻: +3 gegen −2. Erst bei 2 : 3 (Al₂O₃) gleichen sich +6 und −6 aus.", "AlO"],
-  ["Mg₂Cl₄ ist genauso richtig wie MgCl₂.", "<b>Fast.</b> Die Ladungen gehen auf, aber bei Salzen schreibt man das kleinste Verhältnis.", "Mg2Cl4"],
-  ["In CO₂ hängen die Sauerstoff-Atome mit einfachen Strichen am C.", "<b>Nein.</b> C (HG IV) hat vier ungepaarte Elektronen, jedes O (HG VI) zwei: Es entstehen zwei Doppelbindungen (4 Elektronenpaarbindungen).", "CO2"],
-  ["H₂O₂ ist ein Tippfehler für H₂O.", "<b>Nein.</b> Wasserstoffperoxid geht auf: O–O in der Mitte, an jedem O ein H. Das Modell prüft nach Regeln, nicht nach bekannten Namen.", "H2O2"]
+/* ---------- Im Modell gezeigt: Sachaussagen zu Fehlvorstellungen ---------- */
+const AUSSAGEN = [
+  ["Index und Koeffizient zählen Verschiedenes.", "Die kleine Zahl (Index) zählt Atome in einem Molekül, die große Zahl davor (Koeffizient) ganze Moleküle. 2 H₂O sind zwei getrennte Wassermoleküle.", "2H2O"],
+  ["Wasser hat am Sauerstoff zwei freie Elektronenpaare.", "Zwei Elektronenpaare verbinden O mit den beiden H-Atomen. Zwei weitere bleiben am O frei.", "H2O"],
+  ["Wasser kann ein Proton aufnehmen.", "Ein freies Elektronenpaar am O bildet eine Bindung zum Proton: H₂O + H⁺ → H₃O⁺. Am O bleibt ein freies Elektronenpaar.", "H3O+"],
+  ["Der Stoff Sauerstoff besteht aus O₂-Molekülen.", "Ein einzelnes O-Atom hat zwei ungepaarte Elektronen. In O₂ sind zwei Atome durch eine Doppelbindung verbunden.", "O2"],
+  ["Kochsalz besteht aus Ionen, nicht aus Molekülen.", "Die Ionen bilden ein Gitter. NaCl nennt nur das Verhältnis 1 : 1.", "NaCl"],
+  ["Die Ladung eines Ions bleibt, die Anzahl gleicht aus.", "Mg²⁺ bleibt Mg²⁺. Deshalb gehören zwei Cl⁻ dazu: MgCl₂.", "MgCl2"],
+  ["Aluminiumoxid hat die Verhältnisformel Al₂O₃.", "Al³⁺ und O²⁻ gleichen sich bei 1 : 1 nicht aus. Erst bei 2 : 3 heben sich +6 und −6 auf.", "Al2O3"],
+  ["Bei Salzen schreibt man das kleinste Verhältnis.", "In Mg₂Cl₄ gehen die Ladungen zwar auf, geschrieben wird aber MgCl₂.", "Mg2Cl4"],
+  ["In CO₂ ist jedes O mit einer Doppelbindung am C.", "C (HG IV) hat vier ungepaarte Elektronen, jedes O (HG VI) zwei: Es entstehen zwei Doppelbindungen (4 Elektronenpaarbindungen).", "CO2"],
+  ["H₂O₂ ist ein eigener Stoff.", "Wasserstoffperoxid geht auf: O–O in der Mitte, an jedem O ein H. Es ist kein Tippfehler für H₂O.", "H2O2"]
 ];
-$("karten").innerHTML = KARTEN.map(([q, a], i) => `<div class="k"><q>${q}</q><p id="l${i}" hidden>${a}</p><button type="button" data-k="${i}">Im Modell prüfen</button></div>`).join("");
-$("karten").addEventListener("click", e => {
-  const b = e.target.closest("[data-k]"); if (!b) return; const i = +b.dataset.k; $("l" + i).hidden = false; setze(KARTEN[i][2]);
+$("aussagen").innerHTML = AUSSAGEN.map(([satz, text, f]) => `<li><strong>${satz}</strong><p>${text}</p><button type="button" data-f="${f}">${fHtml(f)} zeigen ›</button></li>`).join("");
+$("aussagen").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return; setze(b.dataset.f);
   window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
 });
 

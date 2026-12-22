@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#f6eee5">
-  <meta name="description" content="Untersuche chemische Formeln als Kugelmodell, Valenzstrichformel oder mit einer Ladungswaage.">
+  <meta name="description" content="Chemische Formeln als Kugelmodell, Valenzstrichformel oder mit einer Ladungswaage.">
   <title>Formelwerkstatt · Naturwissenschaftliches Lernmodell</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
-  <script src="daten.js?v=3" defer></script>
-  <script src="modell.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="daten.js?v=4" defer></script>
+  <script src="modell.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <main class="seite">
@@ -32,7 +32,7 @@
 
     <header class="frage">
       <h1 id="frage">Was steckt in H₂O?</h1>
-      <p id="auftrag">Tippe ein Atom an und finde das passende Zeichen in der Formel.</p>
+      <p id="auftrag">Jedes Atom im Modell gehört zu einem Zeichen in der Formel. Ein angetipptes Atom hebt sein Zeichen hervor.</p>
     </header>
 
     <div class="buehne">
@@ -76,7 +76,7 @@
 
         <details class="werkbank" id="werkbank">
           <summary>Baukasten</summary>
-          <p>Tippe ein Element an, um es an die Formel anzuhängen.</p>
+          <p>Ein angetipptes Element wird an die Formel angehängt.</p>
           <div class="kasten" id="kasten"></div>
           <div class="knoepfe" id="werkzeug">
             <button type="button" data-w="plus">Ladung +</button>
@@ -104,11 +104,10 @@
       </section>
     </div>
 
-    <details class="pruefen">
-      <summary>Stimmt das?</summary>
-      <p class="hinweis">Überlege zuerst. Mit „Im Modell prüfen“ öffnest du die passende Formel.</p>
-      <div class="karten" id="karten"></div>
-    </details>
+    <section class="gezeigt" aria-labelledby="gezeigt-titel">
+      <h2 id="gezeigt-titel">Im Modell gezeigt</h2>
+      <ul class="aussagen" id="aussagen"></ul>
+    </section>
     <footer><a href="RECHERCHE.md">Quellen und fachlicher Hintergrund</a></footer>
   </main>
 

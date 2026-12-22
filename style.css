@@ -201,13 +201,12 @@ summary { min-height: 44px; padding-block: 10px; }
 .szene-bild svg { display: block; width: 100%; height: auto; border-radius: 5px; }
 .szene figcaption b { color: var(--tinte); }
 
-.pruefen { margin-top: 10px; }
-.pruefen > summary { font: 700 1.22rem/1.35 var(--serif); }
-.karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 8px; margin-top: 10px; }
-.k { display: grid; align-content: start; gap: 8px; padding: 12px; border: 1px solid var(--linie); border-radius: 8px; background: var(--hell); }
-.k q { font: 700 1.05rem/1.3 var(--serif); quotes: "„" "“"; }
-.k p { font-size: .87rem; }
-.k button { justify-self: start; }
+.gezeigt { margin-top: 16px; }
+.aussagen { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px 24px; }
+.aussagen li { display: grid; align-content: start; gap: 4px; padding-left: 12px; border-left: 3px solid var(--akz); }
+.aussagen p { color: var(--leise); font-size: .92rem; }
+.aussagen button { justify-self: start; padding-inline: 0; border-color: transparent; background: none; color: var(--tief); text-decoration: underline; text-underline-offset: 4px; }
+.aussagen button:hover:not(:disabled) { background: none; color: var(--akz); }
 footer { margin-top: 12px; font-size: .82rem; }
 
 dialog {
