@@ -10,7 +10,7 @@ const stationen = [
     frage: "Was steckt in H₂O?",
     auftrag: "Tippe ein Atom an und finde das passende Zeichen in der Formel.",
     titel: "Wasser untersuchen",
-    proben: [["H2O", "Wasser"], ["H2O2", "Wasserstoffperoxid"]],
+    proben: [["H2O", "Wasser"], ["H2O2", "Wasserstoff\u00ADperoxid"]],
   },
   {
     name: "Bindungen",

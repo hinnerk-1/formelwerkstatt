@@ -155,7 +155,7 @@ summary { color: var(--tief); cursor: pointer; font-weight: 650; }
 .proben { display: grid; gap: 6px; margin-top: 10px; }
 .proben button { display: grid; grid-template-columns: minmax(4.5rem, auto) 1fr; align-items: baseline; gap: 10px; text-align: left; }
 .proben b { font-family: var(--mono); line-height: 1.25; }
-.proben span { min-width: 0; font-size: .86rem; font-weight: 500; }
+.proben span { min-width: 0; overflow-wrap: anywhere; font-size: .86rem; font-weight: 500; }
 .werkbank { border-top: 1px solid var(--linie); padding-top: 8px; }
 summary { min-height: 44px; padding-block: 10px; }
 .werkbank p { color: var(--leise); font-size: .88rem; margin-bottom: 8px; }
